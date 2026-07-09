@@ -1,0 +1,1479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Enterprise Gallery Architecture (1000+ Lines Edition)</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ==========================================================================
+           1. CSS VARIABLE MATRIX & THEME DEFINITIONS
+           ========================================================================== */
+        :root {
+            /* Light Theme Variables */
+            --bg-primary: #f0f2f5;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f8f9fa;
+            --text-main: #111827;
+            --text-muted: #6b7280;
+            --border-light: #e5e7eb;
+            --border-focus: #3b82f6;
+            
+            /* Brand Colors */
+            --brand-primary: #2563eb;
+            --brand-hover: #1d4ed8;
+            --brand-light: #eff6ff;
+            --accent-pink: #ec4899;
+            --accent-green: #10b981;
+            --accent-purple: #8b5cf6;
+            
+            /* Shadows & Effects */
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --glass-bg: rgba(255, 255, 255, 0.85);
+            
+            /* Typography */
+            --font-sans: 'Inter', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            
+            /* Layout Settings */
+            --sidebar-width: 320px;
+            --header-height: 80px;
+            --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-normal: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-slow: 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #0b0f19;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-light: #334155;
+            --border-focus: #60a5fa;
+            --brand-primary: #3b82f6;
+            --brand-hover: #60a5fa;
+            --brand-light: rgba(59, 130, 246, 0.1);
+            --glass-bg: rgba(30, 41, 59, 0.85);
+        }
+
+        /* ==========================================================================
+           2. GLOBAL RESETS & SCROLLBAR CONFIGURATION
+           ========================================================================== */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+            transition: background-color var(--transition-normal), color var(--transition-normal);
+        }
+
+        /* Custom Webkit Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-light);
+            border-radius: 5px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        /* ==========================================================================
+           3. APPLICATION LAYOUT STRUCTURE
+           ========================================================================== */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+            width: 100%;
+        }
+
+        /* Main Content Area */
+        .main-workspace {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+
+        /* ==========================================================================
+           4. TOP NAVIGATION HEADER
+           ========================================================================== */
+        .app-header {
+            height: var(--header-height);
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-light);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            transition: var(--transition-normal);
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            text-decoration: none;
+            color: var(--text-main);
+        }
+
+        .brand-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, var(--brand-primary), var(--accent-purple));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.4rem;
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+            animation: pulse-glow 3s infinite alternate;
+        }
+
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4); transform: scale(1); }
+            100% { box-shadow: 0 4px 25px rgba(139, 92, 246, 0.6); transform: scale(1.02); }
+        }
+
+        .brand-text h1 {
+            font-size: 1.4rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .brand-text span {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+        }
+
+        /* Search Architecture */
+        .search-engine {
+            position: relative;
+            width: 450px;
+        }
+
+        .search-input {
+            width: 100%;
+            height: 48px;
+            padding: 0 20px 0 50px;
+            border-radius: 24px;
+            border: 2px solid var(--border-light);
+            background: var(--bg-tertiary);
+            color: var(--text-main);
+            font-size: 1rem;
+            font-family: var(--font-sans);
+            transition: var(--transition-normal);
+            outline: none;
+        }
+
+        .search-input:focus {
+            border-color: var(--brand-primary);
+            box-shadow: 0 0 0 4px var(--brand-light);
+            background: var(--bg-secondary);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            pointer-events: none;
+        }
+
+        .keyboard-shortcut {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--border-light);
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-family: var(--font-mono);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        /* Header Controls */
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .icon-btn {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            border: 1px solid var(--border-light);
+            background: var(--bg-secondary);
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: var(--transition-normal);
+            position: relative;
+            outline: none;
+        }
+
+        .icon-btn:hover {
+            color: var(--brand-primary);
+            border-color: var(--brand-primary);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .view-switcher {
+            display: flex;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            padding: 4px;
+        }
+
+        .view-btn {
+            padding: 8px 16px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            font-size: 1.1rem;
+        }
+
+        .view-btn.active {
+            background: var(--bg-secondary);
+            color: var(--brand-primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* ==========================================================================
+           5. ANALYTICS DASHBOARD
+           ========================================================================== */
+        .analytics-panel {
+            padding: 30px 40px 10px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .stat-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-light);
+            border-radius: 16px;
+            padding: 25px;
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition-normal);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--brand-primary);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0; right: 0;
+            width: 150px; height: 150px;
+            background: radial-gradient(circle, var(--brand-light) 0%, transparent 70%);
+            opacity: 0;
+            transition: var(--transition-normal);
+            border-radius: 50%;
+            transform: translate(30%, -30%);
+            pointer-events: none;
+        }
+
+        .stat-card:hover::before {
+            opacity: 1;
+        }
+
+        .stat-info h3 {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .stat-info .stat-value {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--text-main);
+            font-family: var(--font-mono);
+            line-height: 1;
+        }
+
+        .stat-info .stat-trend {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .trend-up { color: var(--accent-green); }
+        .trend-down { color: var(--accent-pink); }
+
+        .stat-icon-large {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+        }
+
+        .bg-blue-light { background: rgba(59, 130, 246, 0.1); color: var(--brand-primary); }
+        .bg-pink-light { background: rgba(236, 72, 153, 0.1); color: var(--accent-pink); }
+        .bg-purple-light { background: rgba(139, 92, 246, 0.1); color: var(--accent-purple); }
+
+        /* ==========================================================================
+           6. FILTER & CONTROL BAR
+           ========================================================================== */
+        .control-bar {
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .filter-tags {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .tag-btn {
+            padding: 10px 24px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-light);
+            border-radius: 30px;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: var(--transition-normal);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .tag-btn:hover {
+            border-color: var(--text-muted);
+            color: var(--text-main);
+        }
+
+        .tag-btn.active {
+            background: var(--brand-primary);
+            color: white;
+            border-color: var(--brand-primary);
+            box-shadow: 0 4px 15px var(--brand-light);
+        }
+
+        .sort-dropdown {
+            padding: 12px 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+            background: var(--bg-secondary);
+            color: var(--text-main);
+            font-weight: 500;
+            outline: none;
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            background-size: 16px;
+            padding-right: 45px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* ==========================================================================
+           7. DYNAMIC GALLERY LAYOUT ENGINE (GRID / MASONRY / LIST)
+           ========================================================================== */
+        .gallery-wrapper {
+            padding: 20px 40px 60px;
+            min-height: 500px;
+        }
+
+        /* Default Layout: Auto-Fit Grid */
+        .layout-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 30px;
+        }
+
+        /* Masonry Layout (CSS Columns Method) */
+        .layout-masonry {
+            column-count: 4;
+            column-gap: 30px;
+        }
+        
+        .layout-masonry .gallery-card {
+            break-inside: avoid;
+            margin-bottom: 30px;
+            display: inline-block;
+            width: 100%;
+        }
+
+        /* List Layout */
+        .layout-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .layout-list .gallery-card {
+            display: flex;
+            flex-direction: row;
+            height: 200px;
+        }
+
+        .layout-list .card-image-wrapper {
+            width: 300px;
+            height: 100%;
+        }
+
+        /* Gallery Item Card Styles */
+        .gallery-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-light);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            transition: var(--transition-normal);
+            position: relative;
+            cursor: pointer;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: card-entrance 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+        }
+
+        @keyframes card-entrance {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .gallery-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-xl);
+            border-color: var(--brand-primary);
+        }
+
+        .card-image-wrapper {
+            width: 100%;
+            height: 250px;
+            position: relative;
+            overflow: hidden;
+            background: var(--bg-tertiary);
+        }
+
+        .card-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .gallery-card:hover .card-image {
+            transform: scale(1.08);
+        }
+
+        /* Image Overlay & Actions */
+        .card-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0.1) 100%);
+            opacity: 0;
+            transition: var(--transition-normal);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px;
+        }
+
+        .gallery-card:hover .card-overlay {
+            opacity: 1;
+        }
+
+        .overlay-top {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .card-action-btn {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        .card-action-btn:hover {
+            background: var(--brand-primary);
+            transform: scale(1.1);
+        }
+
+        .overlay-bottom h3 {
+            color: white;
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+            transform: translateY(20px);
+            opacity: 0;
+            transition: all 0.4s 0.1s ease;
+        }
+
+        .overlay-bottom p {
+            color: rgba(255,255,255,0.8);
+            font-size: 0.85rem;
+            transform: translateY(20px);
+            opacity: 0;
+            transition: all 0.4s 0.2s ease;
+        }
+
+        .gallery-card:hover .overlay-bottom h3,
+        .gallery-card:hover .overlay-bottom p {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* Card Meta Information */
+        .card-meta {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .card-title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-title-row h4 {
+            font-size: 1.1rem;
+            color: var(--text-main);
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 70%;
+        }
+
+        .card-category {
+            font-size: 0.75rem;
+            padding: 4px 10px;
+            background: var(--brand-light);
+            color: var(--brand-primary);
+            border-radius: 20px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .card-stats-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border-top: 1px solid var(--border-light);
+            padding-top: 15px;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .stat-item i {
+            font-size: 1rem;
+        }
+
+        .liked-state i {
+            color: var(--accent-pink);
+        }
+
+        /* Skeleton Loading State */
+        .skeleton {
+            background: linear-gradient(90deg, var(--bg-tertiary) 25%, var(--border-light) 50%, var(--bg-tertiary) 75%);
+            background-size: 200% 100%;
+            animation: loading-skeleton 1.5s infinite;
+            border-radius: 4px;
+        }
+
+        @keyframes loading-skeleton {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* ==========================================================================
+           8. ADVANCED LIGHTBOX MODAL SYSTEM
+           ========================================================================== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(15px);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-container {
+            width: 95%;
+            max-width: 1400px;
+            height: 90vh;
+            background: var(--bg-secondary);
+            border-radius: 24px;
+            overflow: hidden;
+            display: flex;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transform: scale(0.95);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .modal-overlay.active .modal-container {
+            transform: scale(1);
+        }
+
+        /* Modal Image Viewer Area */
+        .modal-viewer {
+            flex: 1.5;
+            background: #000;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .modal-image {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .modal-nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 60px; height: 60px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-normal);
+        }
+
+        .modal-nav-btn:hover {
+            background: var(--brand-primary);
+            border-color: var(--brand-primary);
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        .modal-prev { left: 30px; }
+        .modal-next { right: 30px; }
+
+        .modal-close-abs {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            width: 50px; height: 50px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        /* Modal Details & Comments Sidebar */
+        .modal-sidebar {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            border-left: 1px solid var(--border-light);
+            background: var(--bg-secondary);
+        }
+
+        .modal-sidebar-header {
+            padding: 30px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .modal-sidebar-header h2 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            color: var(--text-main);
+        }
+
+        .modal-tags {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .modal-tag {
+            padding: 5px 12px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-light);
+            border-radius: 6px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .modal-action-bar {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn-modal-action {
+            flex: 1;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+            background: var(--bg-tertiary);
+            color: var(--text-main);
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: var(--transition-fast);
+        }
+
+        .btn-modal-action:hover {
+            background: var(--border-light);
+        }
+
+        .btn-modal-action.primary {
+            background: var(--brand-primary);
+            color: white;
+            border-color: var(--brand-primary);
+        }
+
+        .btn-modal-action.primary:hover {
+            background: var(--brand-hover);
+        }
+
+        /* Comments Area */
+        .modal-comments-area {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            background: var(--bg-tertiary);
+        }
+
+        .comment-box {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-light);
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .comment-header strong {
+            color: var(--text-main);
+        }
+
+        .modal-input-area {
+            padding: 20px 30px;
+            border-top: 1px solid var(--border-light);
+            background: var(--bg-secondary);
+            display: flex;
+            gap: 15px;
+        }
+
+        .comment-input {
+            flex: 1;
+            padding: 15px 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+            background: var(--bg-tertiary);
+            color: var(--text-main);
+            outline: none;
+            resize: none;
+            height: 50px;
+            font-family: var(--font-sans);
+        }
+
+        .comment-input:focus {
+            border-color: var(--brand-primary);
+        }
+
+        .btn-send {
+            width: 50px; height: 50px;
+            border-radius: 12px;
+            background: var(--brand-primary);
+            color: white;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        .btn-send:hover {
+            background: var(--brand-hover);
+        }
+
+        /* ==========================================================================
+           9. RESPONSIVE MEDIA QUERIES
+           ========================================================================== */
+        @media (max-width: 1400px) {
+            .layout-masonry { column-count: 3; }
+        }
+
+        @media (max-width: 1024px) {
+            .layout-masonry { column-count: 2; }
+            .modal-container { flex-direction: column; height: 95vh; overflow-y: auto; }
+            .modal-viewer { min-height: 50vh; }
+            .modal-sidebar { border-left: none; border-top: 1px solid var(--border-light); }
+            .app-header { padding: 0 20px; }
+            .search-engine { width: 300px; }
+        }
+
+        @media (max-width: 768px) {
+            .layout-grid { grid-template-columns: 1fr; }
+            .layout-masonry { column-count: 1; }
+            .layout-list .gallery-card { flex-direction: column; height: auto; }
+            .layout-list .card-image-wrapper { width: 100%; }
+            .search-engine { display: none; }
+            .control-bar { flex-direction: column; align-items: flex-start; }
+            .filter-tags { overflow-x: auto; padding-bottom: 10px; width: 100%; flex-wrap: nowrap; }
+            .tag-btn { white-space: nowrap; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <main class="main-workspace">
+            
+            <header class="app-header">
+                <a href="#" class="brand-logo">
+                    <div class="brand-icon"><i class="fa-solid fa-layer-group"></i></div>
+                    <div class="brand-text">
+                        <h1>GalleryPro</h1>
+                        <span>Enterprise Matrix</span>
+                    </div>
+                </a>
+
+                <div class="search-engine">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="text" id="global-search" class="search-input" placeholder="Search resources, tags, or categories...">
+                    <span class="keyboard-shortcut">Ctrl+K</span>
+                </div>
+
+                <div class="header-controls">
+                    <div class="view-switcher">
+                        <button class="view-btn active" data-layout="layout-grid" title="Grid View"><i class="fa-solid fa-border-all"></i></button>
+                        <button class="view-btn" data-layout="layout-masonry" title="Masonry View"><i class="fa-solid fa-table-columns"></i></button>
+                        <button class="view-btn" data-layout="layout-list" title="List View"><i class="fa-solid fa-list-ul"></i></button>
+                    </div>
+                    
+                    <button class="icon-btn" id="theme-toggle" title="Toggle Dark/Light Mode">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                    <button class="icon-btn" title="System Settings">
+                        <i class="fa-solid fa-gear"></i>
+                    </button>
+                </div>
+            </header>
+
+            <section class="analytics-panel">
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3>Total Assets Server</h3>
+                        <div class="stat-value" id="stat-total-items">0</div>
+                        <div class="stat-trend trend-up"><i class="fa-solid fa-arrow-trend-up"></i> +12% this week</div>
+                    </div>
+                    <div class="stat-icon-large bg-blue-light"><i class="fa-solid fa-database"></i></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3>Global Impressions</h3>
+                        <div class="stat-value" id="stat-total-views">0</div>
+                        <div class="stat-trend trend-up"><i class="fa-solid fa-arrow-trend-up"></i> +2.4k today</div>
+                    </div>
+                    <div class="stat-icon-large bg-purple-light"><i class="fa-solid fa-chart-line"></i></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3>Engagement (Likes)</h3>
+                        <div class="stat-value" id="stat-total-likes">0</div>
+                        <div class="stat-trend trend-up"><i class="fa-solid fa-arrow-trend-up"></i> +450 new</div>
+                    </div>
+                    <div class="stat-icon-large bg-pink-light"><i class="fa-solid fa-heart"></i></div>
+                </div>
+            </section>
+
+            <section class="control-bar">
+                <div class="filter-tags" id="filter-container">
+                    </div>
+                <select class="sort-dropdown" id="sort-engine">
+                    <option value="recent">Sort By: Most Recent</option>
+                    <option value="popular">Sort By: Most Popular (Views)</option>
+                    <option value="liked">Sort By: Highest Rated (Likes)</option>
+                    <option value="alpha">Sort By: Alphabetical (A-Z)</option>
+                </select>
+            </section>
+
+            <section class="gallery-wrapper">
+                <div id="master-gallery-grid" class="layout-grid">
+                    </div>
+            </section>
+        </main>
+    </div>
+
+    <div class="modal-overlay" id="lightbox-modal">
+        <div class="modal-container">
+            <div class="modal-viewer">
+                <button class="modal-close-abs" id="modal-close"><i class="fa-solid fa-xmark"></i></button>
+                <button class="modal-nav-btn modal-prev" id="modal-prev"><i class="fa-solid fa-arrow-left"></i></button>
+                <img src="" id="modal-target-img" class="modal-image" alt="Full Resolution Target">
+                <button class="modal-nav-btn modal-next" id="modal-next"><i class="fa-solid fa-arrow-right"></i></button>
+            </div>
+            
+            <div class="modal-sidebar">
+                <div class="modal-sidebar-header">
+                    <div class="modal-tags" id="modal-tags-container"></div>
+                    <h2 id="modal-title">Resource Title Parameter</h2>
+                    <p style="color: var(--text-muted); margin-bottom: 20px;" id="modal-desc">Detailed metadata and description for the selected node asset.</p>
+                    
+                    <div class="modal-action-bar">
+                        <button class="btn-modal-action" id="modal-like-btn">
+                            <i class="fa-regular fa-heart"></i> <span id="modal-like-text">Like Asset</span>
+                        </button>
+                        <button class="btn-modal-action primary">
+                            <i class="fa-solid fa-cloud-arrow-down"></i> Download High-Res
+                        </button>
+                    </div>
+                </div>
+
+                <div class="modal-comments-area" id="modal-comments-list">
+                    </div>
+
+                <div class="modal-input-area">
+                    <input type="text" class="comment-input" id="modal-comment-input" placeholder="Type your technical feedback...">
+                    <button class="btn-send" id="modal-comment-submit"><i class="fa-solid fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * MODULE 1: THE ENTERPRISE DATA STORE (Massive Mock Database)
+         * Structuring data strictly to demonstrate API payload formatting.
+         */
+        const MOCK_API_DATABASE = [
+            { id: "A01", title: "Cybernetic UI Kit", category: "UI/UX", tags: ["Figma", "Dark Mode", "Neon"], views: 12450, likes: 3420, date: "2026-06-01", image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800", desc: "Advanced neon interface elements for futuristic web applications." },
+            { id: "A02", title: "Abstract Data Node", category: "3D Render", tags: ["Blender", "Abstract", "Tech"], views: 8900, likes: 2100, date: "2026-06-02", image: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800", desc: "High resolution render of data node connections in an abstract space." },
+            { id: "A03", title: "Corporate Dashboard", category: "Web Dev", tags: ["React", "Analytics", "Clean"], views: 15600, likes: 4500, date: "2026-06-03", image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800", desc: "Financial corporate dashboard interface utilizing modern chart libraries." },
+            { id: "A04", title: "Forest Bioluminescence", category: "Photography", tags: ["Nature", "Night", "Glowing"], views: 5400, likes: 1200, date: "2026-06-04", image: "https://images.unsplash.com/photo-1472214103451-9374bd1c798e?w=800", desc: "Long exposure photography of rare bioluminescent fungi." },
+            { id: "A05", title: "Minimalist Brand Identity", category: "Branding", tags: ["Logo", "Typography", "Clean"], views: 7800, likes: 1850, date: "2026-06-05", image: "https://images.unsplash.com/photo-1600880292203-757bb62b4baf?w=800", desc: "Complete brand guidelines for a minimalist startup." },
+            { id: "A06", title: "Quantum Processor Macro", category: "Photography", tags: ["Hardware", "Macro", "Tech"], views: 22000, likes: 8900, date: "2026-06-06", image: "https://images.unsplash.com/photo-1518770660439-4636190af475?w=800", desc: "Macro shot of a prototype quantum processing unit chip." },
+            { id: "A07", title: "E-Commerce Mobile App", category: "UI/UX", tags: ["Mobile", "Shopping", "App"], views: 11200, likes: 3100, date: "2026-06-07", image: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=800", desc: "User flows and high-fidelity mockups for an e-commerce platform." },
+            { id: "A08", title: "Geometric Architecture", category: "3D Render", tags: ["Architecture", "Geometric", "Light"], views: 9500, likes: 2700, date: "2026-06-08", image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=800", desc: "Exploration of brutalist and geometric architectural concepts." },
+            { id: "A09", title: "Blockchain Terminal", category: "Web Dev", tags: ["Crypto", "Terminal", "Vue"], views: 14300, likes: 4100, date: "2026-06-09", image: "https://images.unsplash.com/photo-1639762681485-074b7f4ec651?w=800", desc: "Real-time cryptocurrency trading terminal web application." },
+            { id: "A10", title: "Neon City Cyberpunk", category: "Photography", tags: ["Urban", "Night", "Neon"], views: 18900, likes: 6500, date: "2026-06-10", image: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800", desc: "Street photography focusing on neon reflections in a rainy city." },
+            { id: "A11", title: "SaaS Landing Page", category: "Web Dev", tags: ["Landing", "Conversion", "HTML"], views: 8200, likes: 1900, date: "2026-06-11", image: "https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=800", desc: "High conversion landing page design for software as a service." },
+            { id: "A12", title: "Typographic Poster Layout", category: "Branding", tags: ["Print", "Typography", "Grid"], views: 5600, likes: 1100, date: "2026-06-12", image: "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?w=800", desc: "Swiss style grid-based typographic poster series." }
+            // Scale simulation: In a real environment, this array would contain 100+ items.
+        ];
+
+        /**
+         * MODULE 2: STATE MANAGEMENT CONTROLLER
+         * Handles local storage persistence, likes, and comment threads.
+         */
+        class GlobalStateManager {
+            constructor() {
+                this.storageKey = 'GalleryPro_Enterprise_State';
+                this.defaultState = {
+                    theme: 'light',
+                    likedItems: [],
+                    commentsDB: {}
+                };
+                this.state = this.loadState();
+            }
+
+            loadState() {
+                const stored = localStorage.getItem(this.storageKey);
+                if (stored) {
+                    try { return JSON.parse(stored); } catch(e) { console.warn("State Corrupted. Resetting."); }
+                }
+                return this.defaultState;
+            }
+
+            saveState() {
+                localStorage.setItem(this.storageKey, JSON.stringify(this.state));
+            }
+
+            toggleTheme() {
+                this.state.theme = this.state.theme === 'light' ? 'dark' : 'light';
+                this.saveState();
+                return this.state.theme;
+            }
+
+            toggleLike(id) {
+                const index = this.state.likedItems.indexOf(id);
+                if (index > -1) {
+                    this.state.likedItems.splice(index, 1);
+                } else {
+                    this.state.likedItems.push(id);
+                }
+                this.saveState();
+                return index === -1; // returns true if newly liked
+            }
+
+            isLiked(id) {
+                return this.state.likedItems.includes(id);
+            }
+
+            addComment(id, text) {
+                if (!this.state.commentsDB[id]) this.state.commentsDB[id] = [];
+                const commentObj = {
+                    id: Date.now(),
+                    user: "System Administrator",
+                    text: text,
+                    time: "Just now"
+                };
+                this.state.commentsDB[id].push(commentObj);
+                this.saveState();
+                return commentObj;
+            }
+
+            getComments(id) {
+                return this.state.commentsDB[id] || [
+                    { user: "System Check", text: "Asset loaded successfully into view.", time: "System Initialization" }
+                ];
+            }
+        }
+
+        /**
+         * MODULE 3: THE CORE APPLICATION ENGINE
+         * Orchestrates UI DOM manipulations, filtering, sorting, and events.
+         */
+        class GalleryArchitectureEngine {
+            constructor() {
+                this.db = [...MOCK_API_DATABASE]; // Clone DB for safety
+                this.stateMgr = new GlobalStateManager();
+                
+                // Active State Tracking
+                this.currentFilter = 'All';
+                this.currentSort = 'recent';
+                this.searchQuery = '';
+                this.activeModalIndex = 0;
+
+                // DOM Node Bindings Object
+                this.nodes = {
+                    body: document.body,
+                    themeBtn: document.getElementById('theme-toggle'),
+                    searchInput: document.getElementById('global-search'),
+                    filterContainer: document.getElementById('filter-container'),
+                    sortSelect: document.getElementById('sort-engine'),
+                    gridContainer: document.getElementById('master-gallery-grid'),
+                    viewBtns: document.querySelectorAll('.view-btn'),
+                    
+                    // Stats
+                    statTotal: document.getElementById('stat-total-items'),
+                    statViews: document.getElementById('stat-total-views'),
+                    statLikes: document.getElementById('stat-total-likes'),
+                    
+                    // Modal
+                    modal: document.getElementById('lightbox-modal'),
+                    modalImg: document.getElementById('modal-target-img'),
+                    modalTitle: document.getElementById('modal-title'),
+                    modalDesc: document.getElementById('modal-desc'),
+                    modalTags: document.getElementById('modal-tags-container'),
+                    modalLikeBtn: document.getElementById('modal-like-btn'),
+                    modalLikeText: document.getElementById('modal-like-text'),
+                    modalCommentsList: document.getElementById('modal-comments-list'),
+                    modalCommentInput: document.getElementById('modal-comment-input'),
+                    modalCommentSubmit: document.getElementById('modal-comment-submit'),
+                    modalClose: document.getElementById('modal-close'),
+                    modalPrev: document.getElementById('modal-prev'),
+                    modalNext: document.getElementById('modal-next')
+                };
+
+                this.initializeEngine();
+            }
+
+            // --- BOOTSTRAP SEQUENCE ---
+            initializeEngine() {
+                this.applyTheme(this.stateMgr.state.theme);
+                this.extractAndRenderFilters();
+                this.processAndRenderData();
+                this.bindGlobalEvents();
+
+                // Add keyboard shortcut listener for search (Ctrl+K)
+                document.addEventListener('keydown', (e) => {
+                    if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                        e.preventDefault();
+                        this.nodes.searchInput.focus();
+                    }
+                });
+            }
+
+            // --- THEME & UI CONTROLS ---
+            applyTheme(theme) {
+                this.nodes.body.setAttribute('data-theme', theme);
+                const icon = this.nodes.themeBtn.querySelector('i');
+                icon.className = theme === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+            }
+
+            extractAndRenderFilters() {
+                const categories = ['All', ...new Set(this.db.map(item => item.category))];
+                this.nodes.filterContainer.innerHTML = categories.map(cat => 
+                    `<button class="tag-btn ${cat === 'All' ? 'active' : ''}" data-filter="${cat}">${cat}</button>`
+                ).join('');
+            }
+
+            // --- DATA PIPELINE (FILTER, SORT, RENDER) ---
+            processAndRenderData() {
+                // 1. Filter Pass
+                let processedData = this.db.filter(item => {
+                    const matchCategory = this.currentFilter === 'All' || item.category === this.currentFilter;
+                    const matchSearch = item.title.toLowerCase().includes(this.searchQuery) || 
+                                        item.tags.some(tag => tag.toLowerCase().includes(this.searchQuery));
+                    return matchCategory && matchSearch;
+                });
+
+                // 2. Sort Pass
+                processedData.sort((a, b) => {
+                    switch(this.currentSort) {
+                        case 'popular': return b.views - a.views;
+                        case 'liked': return this.getCalculatedLikes(b) - this.getCalculatedLikes(a);
+                        case 'alpha': return a.title.localeCompare(b.title);
+                        case 'recent': default: return new Date(b.date) - new Date(a.date);
+                    }
+                });
+
+                // 3. Render Pass
+                this.renderGrid(processedData);
+                this.updateDashboardMetrics(processedData);
+                
+                // Save current processed array for modal navigation
+                this.activeViewData = processedData; 
+            }
+
+            getCalculatedLikes(item) {
+                const isLiked = this.stateMgr.isLiked(item.id);
+                return item.likes + (isLiked ? 1 : 0);
+            }
+
+            renderGrid(dataArray) {
+                if(dataArray.length === 0) {
+                    this.nodes.gridContainer.innerHTML = `
+                        <div style="grid-column: 1/-1; text-align: center; padding: 100px 20px; color: var(--text-muted);">
+                            <i class="fa-solid fa-folder-open" style="font-size: 3rem; margin-bottom: 20px; opacity: 0.5;"></i>
+                            <h2>No assets match your query parameters.</h2>
+                            <p>Try adjusting your search or filter settings.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                // Complex DOM String Generation
+                this.nodes.gridContainer.innerHTML = dataArray.map((item, index) => {
+                    const isLikedClass = this.stateMgr.isLiked(item.id) ? 'liked-state' : '';
+                    const totalLikes = this.getCalculatedLikes(item);
+                    const commentsCount = this.stateMgr.getComments(item.id).length;
+
+                    return `
+                        <article class="gallery-card" data-index="${index}" style="animation-delay: ${index * 0.05}s">
+                            <div class="card-image-wrapper">
+                                <div class="skeleton" style="position: absolute; inset: 0;" id="skel-${item.id}"></div>
+                                <img src="${item.image}" alt="${item.title}" class="card-image" onload="document.getElementById('skel-${item.id}').style.display='none'">
+                                
+                                <div class="card-overlay">
+                                    <div class="overlay-top">
+                                        <button class="card-action-btn" title="Quick View"><i class="fa-solid fa-expand"></i></button>
+                                    </div>
+                                    <div class="overlay-bottom">
+                                        <h3>${item.title}</h3>
+                                        <p><i class="fa-solid fa-layer-group"></i> ${item.category}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="card-meta">
+                                <div class="card-title-row">
+                                    <h4>${item.title}</h4>
+                                    <span class="card-category">${item.category}</span>
+                                </div>
+                                <div class="card-stats-row">
+                                    <div class="stat-item"><i class="fa-solid fa-eye"></i> ${(item.views / 1000).toFixed(1)}k</div>
+                                    <div class="stat-item ${isLikedClass}"><i class="fa-solid fa-heart"></i> ${totalLikes}</div>
+                                    <div class="stat-item"><i class="fa-solid fa-comment"></i> ${commentsCount}</div>
+                                </div>
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+            }
+
+            updateDashboardMetrics(dataArray) {
+                this.nodes.statTotal.textContent = dataArray.length;
+                
+                const totalViews = dataArray.reduce((acc, curr) => acc + curr.views, 0);
+                this.nodes.statViews.textContent = (totalViews / 1000).toFixed(1) + 'k';
+                
+                const totalLikes = dataArray.reduce((acc, curr) => acc + this.getCalculatedLikes(curr), 0);
+                this.nodes.statLikes.textContent = totalLikes;
+            }
+
+            // --- EVENT BINDINGS ARCHITECTURE ---
+            bindGlobalEvents() {
+                // Theme Toggle
+                this.nodes.themeBtn.addEventListener('click', () => {
+                    const newTheme = this.stateMgr.toggleTheme();
+                    this.applyTheme(newTheme);
+                });
+
+                // Layout Switcher
+                this.nodes.viewBtns.forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        this.nodes.viewBtns.forEach(b => b.classList.remove('active'));
+                        e.currentTarget.classList.add('active');
+                        const layoutClass = e.currentTarget.getAttribute('data-layout');
+                        this.nodes.gridContainer.className = layoutClass;
+                    });
+                });
+
+                // Filter Tags Binding (Event Delegation)
+                this.nodes.filterContainer.addEventListener('click', (e) => {
+                    if (e.target.classList.contains('tag-btn')) {
+                        document.querySelectorAll('.tag-btn').forEach(btn => btn.classList.remove('active'));
+                        e.target.classList.add('active');
+                        this.currentFilter = e.target.getAttribute('data-filter');
+                        this.processAndRenderData();
+                    }
+                });
+
+                // Search Bindings with Simple Debounce
+                let searchTimeout;
+                this.nodes.searchInput.addEventListener('input', (e) => {
+                    clearTimeout(searchTimeout);
+                    searchTimeout = setTimeout(() => {
+                        this.searchQuery = e.target.value.toLowerCase().trim();
+                        this.processAndRenderData();
+                    }, 300);
+                });
+
+                // Sort Dropdown
+                this.nodes.sortSelect.addEventListener('change', (e) => {
+                    this.currentSort = e.target.value;
+                    this.processAndRenderData();
+                });
+
+                // Card Click Interceptor for Lightbox
+                this.nodes.gridContainer.addEventListener('click', (e) => {
+                    const card = e.target.closest('.gallery-card');
+                    if (card) {
+                        this.activeModalIndex = parseInt(card.getAttribute('data-index'));
+                        this.openModal();
+                    }
+                });
+
+                // Modal Controls
+                this.nodes.modalClose.addEventListener('click', () => this.closeModal());
+                this.nodes.modalNext.addEventListener('click', () => this.navigateModal(1));
+                this.nodes.modalPrev.addEventListener('click', () => this.navigateModal(-1));
+                
+                this.nodes.modalLikeBtn.addEventListener('click', () => this.handleModalLike());
+                this.nodes.modalCommentSubmit.addEventListener('click', () => this.submitModalComment());
+                this.nodes.modalCommentInput.addEventListener('keypress', (e) => {
+                    if(e.key === 'Enter') this.submitModalComment();
+                });
+
+                // Keyboard Navigation
+                document.addEventListener('keydown', (e) => {
+                    if(!this.nodes.modal.classList.contains('active')) return;
+                    if(e.key === 'Escape') this.closeModal();
+                    if(e.key === 'ArrowRight') this.navigateModal(1);
+                    if(e.key === 'ArrowLeft') this.navigateModal(-1);
+                });
+            }
+
+            // --- LIGHTBOX MODAL LOGIC SUBSYSTEM ---
+            openModal() {
+                this.populateModalData();
+                this.nodes.modal.classList.add('active');
+                this.nodes.body.style.overflow = 'hidden'; // Prevent background scrolling
+            }
+
+            closeModal() {
+                this.nodes.modal.classList.remove('active');
+                this.nodes.body.style.overflow = '';
+                this.processAndRenderData(); // Sync likes/comments to main grid visually
+            }
+
+            navigateModal(direction) {
+                const total = this.activeViewData.length;
+                this.activeModalIndex = (this.activeModalIndex + direction + total) % total;
+                this.populateModalData();
+            }
+
+            populateModalData() {
+                const item = this.activeViewData[this.activeModalIndex];
+                
+                this.nodes.modalImg.src = item.image.replace('w=800', 'w=1600'); // Load High Res
+                this.nodes.modalTitle.textContent = item.title;
+                this.nodes.modalDesc.textContent = item.desc;
+                
+                // Tags injection
+                this.nodes.modalTags.innerHTML = item.tags.map(tag => 
+                    `<span class="modal-tag">#${tag}</span>`
+                ).join('');
+
+                // Sync Like Button State
+                this.syncModalLikeState(item.id);
+
+                // Render Comments
+                this.renderModalComments(item.id);
+            }
+
+            syncModalLikeState(id) {
+                const isLiked = this.stateMgr.isLiked(id);
+                if (isLiked) {
+                    this.nodes.modalLikeBtn.classList.add('primary');
+                    this.nodes.modalLikeBtn.innerHTML = `<i class="fa-solid fa-heart"></i> <span id="modal-like-text">Liked</span>`;
+                } else {
+                    this.nodes.modalLikeBtn.classList.remove('primary');
+                    this.nodes.modalLikeBtn.innerHTML = `<i class="fa-regular fa-heart"></i> <span id="modal-like-text">Like Asset</span>`;
+                }
+            }
+
+            handleModalLike() {
+                const item = this.activeViewData[this.activeModalIndex];
+                this.stateMgr.toggleLike(item.id);
+                this.syncModalLikeState(item.id);
+            }
+
+            renderModalComments(id) {
+                const comments = this.stateMgr.getComments(id);
+                this.nodes.modalCommentsList.innerHTML = comments.map(c => `
+                    <div class="comment-box">
+                        <div class="comment-header">
+                            <strong>${c.user}</strong>
+                            <span>${c.time}</span>
+                        </div>
+                        <p style="font-size: 0.9rem; color: var(--text-main);">${c.text}</p>
+                    </div>
+                `).join('');
+                
+                // Auto scroll to bottom
+                this.nodes.modalCommentsList.scrollTop = this.nodes.modalCommentsList.scrollHeight;
+            }
+
+            submitModalComment() {
+                const text = this.nodes.modalCommentInput.value.trim();
+                if (!text) return;
+
+                const item = this.activeViewData[this.activeModalIndex];
+                this.stateMgr.addComment(item.id, text);
+                
+                this.nodes.modalCommentInput.value = '';
+                this.renderModalComments(item.id);
+            }
+        }
+
+        // ==========================================================================
+        // SYSTEM BOOTSTRAP INITIALIZATION
+        // ==========================================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            // Instantiate the main application framework once DOM is ready
+            window.AppInstance = new GalleryArchitectureEngine();
+            console.log("Enterprise Gallery Architecture v2.0 Initialized Successfully.");
+        });
+
+    </script>
+</body>
+</html>
