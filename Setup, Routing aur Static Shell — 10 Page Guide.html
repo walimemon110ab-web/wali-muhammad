@@ -118,6 +118,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   <a class="brand" href="#home"><span class="logo">SR</span><span>Shell &amp; Router<small>10 page ki guide</small></span></a>
   <nav class="top-nav" aria-label="Top navigation">
     <a href="#home" data-page="home">Home</a>
+    <a href="#description" data-page="description">Description</a>
     <a href="#setup" data-page="setup">Setup</a>
     <a href="#shell" data-page="shell">Shell</a>
     <a href="#routing" data-page="routing">Routing</a>
@@ -162,7 +163,8 @@ main{min-width:0;max-width:860px}
     <input class="side-search" id="navSearch" type="search" placeholder="Page dhoondo…" aria-label="Page dhoondo">
     <nav class="nav" id="nav">
       <div class="nav-group">Shuruaat</div>
-      <a href="#home" data-page="home"><span class="n">1</span>Home / Overview</a>
+      <a href="#home" data-page="home"><span class="n">⌂</span>Home</a>
+      <a href="#description" data-page="description"><span class="n">1</span>Description</a>
       <a href="#concepts" data-page="concepts"><span class="n">2</span>Basic Concepts</a>
       <a href="#setup" data-page="setup"><span class="n">3</span>Setup</a>
       <a href="#structure" data-page="structure"><span class="n">4</span>Folder Structure</a>
@@ -271,7 +273,7 @@ details.faq[open]{border-color:var(--accent)}
 </style>
 
 <!-- ======================= PAGE 1: HOME ======================= -->
-<section class="page" id="page-home" data-title="Home / Overview">
+<section class="page" id="page-home" data-title="Home">
   <div class="hero">
     <span class="badge" style="background:rgba(255,255,255,.2);color:#fff">Complete Guide · 10 Pages</span>
     <span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span>
@@ -280,6 +282,7 @@ details.faq[open]{border-color:var(--accent)}
     <p>Ye guide aap ko zero se sikhati hai ke sirf <b>HTML, CSS aur JavaScript</b> se ek multi-page website kaise banate hain — bina kisi framework ke. Ye page khud isi tareeqe se bana hua hai: ek static shell, aur uske andar hash-routing se badalte 10 pages.</p>
     <div class="btns">
       <a class="btn" href="#concepts">Shuru karo →</a>
+      <a class="btn ghost" href="#description">Description parhein</a>
       <a class="btn ghost" href="#practice">Seedha practice par</a>
     </div>
   </div>
@@ -304,7 +307,7 @@ details.faq[open]{border-color:var(--accent)}
   <div class="table-wrap"><table>
     <thead><tr><th>#</th><th>Page</th><th>Kya milega</th></tr></thead>
     <tbody>
-      <tr><td>1</td><td><a href="#home">Home</a></td><td>Overview, roadmap, requirements</td></tr>
+      <tr><td>1</td><td><a href="#description">Description</a></td><td>Site ki poori tafseel, roadmap, plan, glossary</td></tr>
       <tr><td>2</td><td><a href="#concepts">Basic Concepts</a></td><td>MPA vs SPA, shell, router ke asaan matlab</td></tr>
       <tr><td>3</td><td><a href="#setup">Setup</a></td><td>VS Code, server, git, pehli file</td></tr>
       <tr><td>4</td><td><a href="#structure">Folder Structure</a></td><td>Files ka sahi tarteeb, naming rules</td></tr>
@@ -334,6 +337,214 @@ details.faq[open]{border-color:var(--accent)}
     <div class="box"><b>Deploy</b>Online karo</div>
   </div>
   <p>Pehle 4 pages tayyari aur buniyad ke hain, 5 aur 6 shell ke, 7 aur 8 router ke. Page 9 mein aap sab kuch apne haath se banayenge, aur page 10 mein errors, hosting aur final checklist hai.</p>
+
+  <div class="callout tip"><b class="t">Poori tafseel chahiye?</b><p>Site kya hai, kis ke liye hai, andar se kaise chalti hai, 7 din ka plan, har page ki tafseel aur bari dictionary — sab <a href="#description"><b>Description page</b></a> par hai.</p></div>
+</section>
+
+<!-- ======================= PAGE 1: DESCRIPTION ======================= -->
+<section class="page" id="page-description" data-title="Description">
+  <div class="crumbs"><a href="#home">Home</a> / Description</div>
+  <h1>Description</h1>
+  <p class="lead">Is site ki poori tafseel: ye kya hai, kis ke liye hai, andar se kaise chalti hai, kitna waqt lagega, aur kaun sa page kya sikhata hai. Home sirf darwaza hai; asli taaruf yahan hai.</p>
+
+  <h2 id="d-about">Ye site kya hai?</h2>
+  <p>Ye ek <b>mukammal, haath se bani hui learning website</b> hai jo ek hi maqsad ke liye banayi gayi hai: aap ko batana ke ek asli multi-page website <b>Setup se le kar Routing aur Static Shell tak</b> kaise banti hai — wo bhi bina kisi framework ya library ke, sirf HTML, CSS aur JavaScript se.</p>
+  <p>Zyada tar tutorials ya to bohat chhote hote hain (sirf ek code ka tukda) ya bohat bhaari (React, Vue, Webpack, 40 packages). Ye guide darmiyan ka raasta leti hai: <b>har cheez saaf, har qadam wazeh, aur har code aisa jo aap khud type kar ke chala sakein.</b></p>
+  <p>Khaas baat ye hai ke ye site khud isi tareeqe se bani hai jo ye sikhati hai. Aap jo header upar, menu left mein aur footer neeche dekh rahe hain, wahi <b>Static Shell</b> hai; aur jab aap kisi page par click karte hain to browser reload nahi karta, sirf beech ka hissa badalta hai — wahi <b>Routing</b> hai. Yani aap jis cheez ko parh rahe hain, usay chalte hue dekh bhi rahe hain.</p>
+
+  <h2 id="d-who">Ye guide kis ke liye hai?</h2>
+  <div class="cards">
+    <div class="card"><span class="k">BEGINNER</span><h3>Naye seekhne wale</h3><p>Jinhone HTML aur CSS ke basics seekhe hain aur ab agla qadam chahte hain. Har lafz pehli dafa samjhaya gaya hai.</p></div>
+    <div class="card"><span class="k">STUDENT</span><h3>Talib-e-ilm</h3><p>Jinhein college ya university project mein multi-page site banani hai aur framework istemal nahi karna.</p></div>
+    <div class="card"><span class="k">FREELANCER</span><h3>Freelancers</h3><p>Jo chhote clients ke liye tez, halki aur bina hosting jhanjhat wali static sites banana chahte hain.</p></div>
+    <div class="card"><span class="k">FRAMEWORK</span><h3>React / Vue seekhne walay</h3><p>Jo frameworks se pehle samajhna chahte hain ke router aur layout andar se kaise kaam karte hain.</p></div>
+  </div>
+  <div class="callout tip"><b class="t">Ye guide un ke liye nahi hai</b><p>Agar aap ko pehle se Next.js ya Angular ka router aata hai aur sirf API reference chahiye, to ye guide aap ke liye zyada basic hogi. Lekin agar aap sochte hain ke “andar kya hota hai?”, to zaroor parhein.</p></div>
+
+  <h2 id="d-features">Is guide ki khasiyat</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Khasiyat</th><th>Kya hai</th><th>Kahan dekhein</th></tr></thead>
+    <tbody>
+      <tr><td>Roman Urdu mein wazahat</td><td>Technical lafz English mein, samjhana apni zubaan mein</td><td>Har page</td></tr>
+      <tr><td>Copy kar ke chalne wala code</td><td>Har code block par Copy button, bina ghalti ke chalta hai</td><td>Setup, Shell, Router</td></tr>
+      <tr><td>Live Shell Playground</td><td>Shell ke hisse khud badal kar, saath saath code banta dekhein</td><td><a href="#shell">Static Shell</a></td></tr>
+      <tr><td>Live Router Demo</td><td>Route badalne par router ka log dekhein</td><td><a href="#routing">Routing Basics</a></td></tr>
+      <tr><td>5 Practice Projects</td><td>Asaan se mushkil, har ek ke qadam likhe hue</td><td><a href="#practice">Practice Projects</a></td></tr>
+      <tr><td>Final Checklist</td><td>15 nukte jin par tick lagate hain, progress yaad rehti hai</td><td><a href="#faq">FAQ &amp; Checklist</a></td></tr>
+      <tr><td>Dark / Light mode</td><td>Aap ki pasand yaad rakhta hai</td><td>Upar header mein</td></tr>
+      <tr><td>Mobile friendly</td><td>Phone par drawer menu aur chhoti screen ka layout</td><td>Poori site</td></tr>
+      <tr><td>Keyboard friendly</td><td>Skip link, focus, shortcuts, aria labels</td><td>Poori site</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 id="d-inside">Ye site andar se kaise chalti hai?</h2>
+  <p>Is site ka raaz sirf 6 qadam hain. Inhein samajh liya to aap ke paas apni site ka poora naqsha aa jata hai:</p>
+  <ol class="steps">
+    <li><b>Ek hi index.html</b>Poori site ek file hai. Har “page” ek <code>&lt;section&gt;</code> hai jis ka <code>id</code> <code>page-naam</code> hota hai, aur jo default mein chhupa rehta hai (<code>display: none</code>).</li>
+    <li><b>Static shell</b>Header, sidebar aur footer sections ke <b>bahar</b> hain, is liye wo kabhi nahi badalte.</li>
+    <li><b>Link mein #</b>Har menu link <code>href="#setup"</code> jaisa hai. Click karne par page reload nahi hota, sirf URL ka hash badalta hai.</li>
+    <li><b>hashchange event</b>JavaScript <code>hashchange</code> sunta hai aur naam nikalta hai: <code>location.hash.slice(1)</code>.</li>
+    <li><b>Router faisla karta hai</b>Naam ke mutabiq <code>page-naam</code> wala section dhoondta hai, aur sirf us ko <code>active</code> class deta hai. Na mile to 404 section.</li>
+    <li><b>Shell update</b>Active menu link, page title, pichla/agla buttons, aur “Is page par” list sab naye page ke hisab se dobara ban jate hain.</li>
+  </ol>
+  <div class="code"><div class="cap"><span>Is site ke router ka asal nichor</span><button class="copy">Copy</button></div><pre><code>function render() {
+  var name  = location.hash.slice(1).toLowerCase() || "home";
+  var known = order.indexOf(name) !== -1;
+
+  document.querySelectorAll(".page").forEach(function (p) {
+    p.classList.remove("active");
+  });
+  document.getElementById(known ? "page-" + name : "page-404")
+          .classList.add("active");
+
+  setActive(known ? name : null);   // menu ka active link
+  buildToc();                       // "Is page par"
+  buildPager(name);                 // pichla / agla
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", render);
+render();</code></pre></div>
+  <div class="callout"><b class="t">Itna hi?</b><p>Haan. Bade frameworks ke router mein bohat features hote hain, lekin buniyadi idea yahi hai: URL parho → sahi view dhoondo → dikhao → shell update karo.</p></div>
+
+  <h2 id="d-pages">Har page ki tafseel</h2>
+  <p>Neeche har page ke saamne click karein to pata chalega ke us mein kya hai, kitna waqt lagega aur mushkil kitna hai.</p>
+  <details class="faq"><summary>Page 1 — Description (ye page)</summary>
+    <p>Poori site ka taaruf: ye kya hai, kis ke liye hai, andar se kaise chalti hai, 7 din ka plan, ghaltiyan aur dictionary.</p>
+    <ul><li><b>Waqt:</b> 20 minute</li><li><b>Mushkil:</b> ⭐ bohat asaan</li><li><b>Natija:</b> Aap ko poora naqsha samajh aa jayega.</li></ul></details>
+  <details class="faq"><summary>Page 2 — Basic Concepts</summary>
+    <p>MPA aur SPA ka farq, static shell kya hai, router kya hai, hash aur history routing mein kya fark hai, aur ek chhoti dictionary.</p>
+    <ul><li><b>Waqt:</b> 25 minute</li><li><b>Mushkil:</b> ⭐ asaan</li><li><b>Natija:</b> Aap in 4 lafzon ko apne lafzon mein samjha sakenge.</li></ul></details>
+  <details class="faq"><summary>Page 3 — Setup</summary>
+    <p>VS Code, extensions, project folder, 3 tarah ke local server (Python, Node, Live Server), pehli <code>index.html</code>, Git ki shuruaat aur aam masail.</p>
+    <ul><li><b>Waqt:</b> 30 minute</li><li><b>Mushkil:</b> ⭐ asaan</li><li><b>Natija:</b> Aap ki machine par chalti hui pehli page.</li></ul></details>
+  <details class="faq"><summary>Page 4 — Folder Structure</summary>
+    <p>Files ki tarteeb, har file ka kaam, naming ke usool, CSS ko hisson mein baantna, aur JavaScript ES modules.</p>
+    <ul><li><b>Waqt:</b> 30 minute</li><li><b>Mushkil:</b> ⭐⭐ darmiyana</li><li><b>Natija:</b> Aisa project jo 100 pages tak bhi saaf rahe.</li></ul></details>
+  <details class="faq"><summary>Page 5 — Static Shell Banana</summary>
+    <p>Semantic HTML, CSS Grid layout, sticky header aur sidebar, mobile drawer, accessibility. Saath mein Live Shell Playground.</p>
+    <ul><li><b>Waqt:</b> 60 minute</li><li><b>Mushkil:</b> ⭐⭐ darmiyana</li><li><b>Natija:</b> Mukammal shell jo mobile par bhi chalta hai.</li></ul></details>
+  <details class="faq"><summary>Page 6 — CSS Design System</summary>
+    <p>CSS variables, dark mode, typography, components, responsive breakpoints, print aur reduced-motion.</p>
+    <ul><li><b>Waqt:</b> 45 minute</li><li><b>Mushkil:</b> ⭐⭐ darmiyana</li><li><b>Natija:</b> Ek jagah se poori site ka look badalna.</li></ul></details>
+  <details class="faq"><summary>Page 7 — Routing Basics</summary>
+    <p>URL ka hash hissa, route table, router ke 6 kaam, live mini demo, active link, 404 aur hash ke naam ke usool.</p>
+    <ul><li><b>Waqt:</b> 45 minute</li><li><b>Mushkil:</b> ⭐⭐⭐ thora mushkil</li><li><b>Natija:</b> Aap router ka logic samjha sakenge.</li></ul></details>
+  <details class="faq"><summary>Page 8 — Router ka Code</summary>
+    <p>Poora <code>router.js</code>, views ko <code>fetch()</code> se lana, race condition, params, guards aur hooks, aur History API (pushState).</p>
+    <ul><li><b>Waqt:</b> 75 minute</li><li><b>Mushkil:</b> ⭐⭐⭐⭐ mushkil</li><li><b>Natija:</b> Apna khud ka kaam karne wala router.</li></ul></details>
+  <details class="faq"><summary>Page 9 — Practice Projects</summary>
+    <p>5 projects: Portfolio, Documentation site, To-Do ke 3 views, Product catalog, Mini dashboard. Saath mein khayalat aur apna kaam jaanchne ke sawal.</p>
+    <ul><li><b>Waqt:</b> 1 se 2 hafte</li><li><b>Mushkil:</b> ⭐⭐⭐ se ⭐⭐⭐⭐</li><li><b>Natija:</b> Portfolio mein dikhane layak kaam.</li></ul></details>
+  <details class="faq"><summary>Page 10 — FAQ, Deploy aur Checklist</summary>
+    <p>Aam sawal, errors ki list, GitHub Pages / Netlify par online karna, tez rakhne ke tareeqe, aur 15 nukton ki final checklist.</p>
+    <ul><li><b>Waqt:</b> 30 minute</li><li><b>Mushkil:</b> ⭐⭐ darmiyana</li><li><b>Natija:</b> Aap ki site internet par live.</li></ul></details>
+
+  <h2 id="d-plan">7 din ka seekhne ka plan</h2>
+  <p>Agar aap roz thora waqt de sakte hain to ye plan ek hafte mein aap ko buniyad se le kar apni pehli live site tak pohancha dega.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Din</th><th>Pages</th><th>Kaam</th><th>Waqt</th></tr></thead>
+    <tbody>
+      <tr><td>Din 1</td><td>1, 2</td><td>Description aur Basic Concepts parhein. Sirf samjhein, code mat likhein.</td><td>45 min</td></tr>
+      <tr><td>Din 2</td><td>3, 4</td><td>Setup karein, folder banayein, pehli page server par chalayein.</td><td>60 min</td></tr>
+      <tr><td>Din 3</td><td>5</td><td>Static shell khud type karein. Playground se kheleen.</td><td>90 min</td></tr>
+      <tr><td>Din 4</td><td>6</td><td>CSS variables, dark mode, responsive. Apna color scheme banayein.</td><td>60 min</td></tr>
+      <tr><td>Din 5</td><td>7</td><td>Routing ki buniyad. Hash, route table, 404 likhein.</td><td>60 min</td></tr>
+      <tr><td>Din 6</td><td>8</td><td>Poora router likhein, views ko alag files mein baantein.</td><td>90 min</td></tr>
+      <tr><td>Din 7</td><td>9, 10</td><td>Ek practice project chunein aur GitHub Pages par online karein.</td><td>2 ghante</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout tip"><b class="t">Zaroori mashwara</b><p>Har din ka code <b>khud type</b> karein. Copy-paste se kaam to chalta hai, par haath ko aadat nahi parti. Agar aap rukein to console ka error parhein; aksar jawab wahin likha hota hai.</p></div>
+
+  <h2 id="d-use">Is guide ko kaise use karein</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Kya karna hai</th><th>Kaise</th></tr></thead>
+    <tbody>
+      <tr><td>Page badalna</td><td>Left menu se, upar ke links se, ya neeche “Agla / Pichla” se</td></tr>
+      <tr><td>Page dhoondna</td><td>Menu ke upar search box mein naam likhein, ya <kbd>/</kbd> dabayein</td></tr>
+      <tr><td>Pichla / agla page</td><td>Keyboard ke <kbd>←</kbd> aur <kbd>→</kbd> (jab kisi box mein na likh rahe hon)</td></tr>
+      <tr><td>Page ke andar kisi hisse tak jana</td><td>Right side ki “Is page par” list (bari screen par)</td></tr>
+      <tr><td>Code copy karna</td><td>Code block ke upar Copy button</td></tr>
+      <tr><td>Dark / Light badalna</td><td>Header mein theme button; pasand yaad rakhi jati hai</td></tr>
+      <tr><td>Mobile par menu</td><td>☰ button dabayein, bahar dabane se band ho jata hai</td></tr>
+      <tr><td>Menu band karna</td><td><kbd>Esc</kbd></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 id="d-tech">Technologies aur browser support</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Cheez</th><th>Istemal</th><th>Kyun</th></tr></thead>
+    <tbody>
+      <tr><td>HTML5</td><td>Semantic tags (<code>header</code>, <code>nav</code>, <code>aside</code>, <code>main</code>, <code>footer</code>)</td><td>Saaf, accessible dhancha</td></tr>
+      <tr><td>CSS3</td><td>Grid, Flexbox, variables, <code>clamp()</code>, <code>color-mix()</code></td><td>Layout aur theme</td></tr>
+      <tr><td>JavaScript (vanilla)</td><td><code>hashchange</code>, <code>IntersectionObserver</code>, <code>localStorage</code></td><td>Router aur interaction</td></tr>
+      <tr><td>Koi framework</td><td>Nahi</td><td>Buniyad samajhne ke liye</td></tr>
+      <tr><td>Koi build tool</td><td>Nahi</td><td>Seedha browser mein chalta hai</td></tr>
+    </tbody>
+  </table></div>
+  <p>Ye site Chrome, Edge, Firefox aur Safari ke naye versions par chalti hai. Puraane browsers (khaas tor par jo <code>color-mix()</code> support nahi karte) mein rang thore saade nazar aa sakte hain, lekin pages aur routing phir bhi kaam karte hain.</p>
+
+  <h2 id="d-principles">Is guide ke 6 usool</h2>
+  <ul>
+    <li><b>Pehle samjho, phir likho:</b> Har page pehle “kyun” batata hai, phir “kaise”.</li>
+    <li><b>Chhote qadam:</b> Har step itna chhota ke 5 minute mein chal jaye.</li>
+    <li><b>Kaam karta hua code:</b> Koi adhura ya pseudo-code nahi.</li>
+    <li><b>Sab ke liye:</b> Keyboard, screen reader aur chhoti screen ka khayal.</li>
+    <li><b>Bina bojh:</b> Koi library nahi, koi install nahi, koi build nahi.</li>
+    <li><b>Khud banao:</b> Padhna sirf aadha kaam hai; asli seekhna practice mein hai.</li>
+  </ul>
+
+  <h2 id="d-mistakes">Beginners ki 8 aam ghaltiyan</h2>
+  <ol>
+    <li><b>Server ke bina chalana.</b> <code>file://</code> par <code>fetch()</code> aur modules nahi chalte.</li>
+    <li><b>Har page par header copy karna.</b> Shell ek baar likhna hi to is guide ka maqsad hai.</li>
+    <li><b>404 bhool jana.</b> Ghalat URL par khali screen dikhana.</li>
+    <li><b>Active link na dikhana.</b> User ko pata nahi chalta wo kahan hai.</li>
+    <li><b>Scroll upar na karna.</b> Naye page par purani scroll position reh jati hai.</li>
+    <li><b>Focus na sambhalna.</b> Keyboard user purane link par atka rehta hai.</li>
+    <li><b>Mobile ko aakhir mein sochna.</b> Pehle chhoti screen ka layout banayein.</li>
+    <li><b>Absolute paths.</b> <code>/css/style.css</code> likhna jo GitHub Pages par toot jata hai; relative likhein.</li>
+  </ol>
+
+  <h2 id="d-outcome">Is guide ke baad aap kya bana sakenge?</h2>
+  <div class="cards">
+    <div class="card"><span class="k">PROJECT</span><h3>Portfolio website</h3><p>Home, About, Projects, Contact — ek shell, 4 views.</p></div>
+    <div class="card"><span class="k">PROJECT</span><h3>Documentation site</h3><p>Sidebar, search, TOC aur dark mode wali docs.</p></div>
+    <div class="card"><span class="k">PROJECT</span><h3>Admin dashboard</h3><p>Login guard, protected pages aur cards.</p></div>
+    <div class="card"><span class="k">PROJECT</span><h3>Product catalog</h3><p>List aur detail pages, params ke saath.</p></div>
+    <div class="card"><span class="k">PROJECT</span><h3>Quiz ya course app</h3><p>Har sawal ya lesson ek route.</p></div>
+    <div class="card"><span class="k">SKILL</span><h3>Framework ki tayyari</h3><p>React, Vue ya Svelte ka router samajhna ab asaan.</p></div>
+  </div>
+
+  <h2 id="d-glossary">Bari dictionary</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Lafz</th><th>Matlab</th></tr></thead>
+    <tbody>
+      <tr><td>Shell</td><td>Site ka wo dhancha jo kabhi nahi badalta: header, sidebar, footer</td></tr>
+      <tr><td>Outlet</td><td>Wo jagah jahan har route ka content dikhta hai</td></tr>
+      <tr><td>Route</td><td>URL aur us ke page ka jora</td></tr>
+      <tr><td>Router</td><td>Wo code jo URL dekh kar sahi page dikhata hai</td></tr>
+      <tr><td>Hash (<code>#</code>)</td><td>URL ka wo hissa jo badalne par page reload nahi hota</td></tr>
+      <tr><td><code>hashchange</code></td><td>Browser ka event jo hash badalne par chalta hai</td></tr>
+      <tr><td>History API</td><td><code>pushState</code> se saaf URL (<code>/about</code>) banane ka tareeqa</td></tr>
+      <tr><td>Param</td><td>URL ka badalne wala hissa, jaise <code>user-12</code> ka <code>12</code></td></tr>
+      <tr><td>Guard</td><td>Page kholne se pehle chalne wali jaanch (jaise login)</td></tr>
+      <tr><td>404</td><td>“Page nahi mila” ka jawab</td></tr>
+      <tr><td>Semantic HTML</td><td>Aise tags jo apna matlab batate hain (<code>nav</code>, <code>main</code>)</td></tr>
+      <tr><td>ARIA</td><td>Screen reader ko madad dene wale attributes</td></tr>
+      <tr><td>Design token</td><td>CSS variable jo rang ya size ko ek jagah rakhta hai</td></tr>
+      <tr><td>Responsive</td><td>Har screen ke size par theek dikhna</td></tr>
+      <tr><td>SPA / MPA</td><td>Ek page wali app / kai pages wali site</td></tr>
+      <tr><td>Deploy</td><td>Site ko internet par live karna</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 id="d-notes">Zaroori baatein</h2>
+  <div class="callout warn"><b class="t">Dhyan dein</b><p>Hash routing ke saath search engines aksar ek hi page samajhte hain. Agar aap ka maqsad Google par har page ko alag dikhana hai (blog ya dukan), to alag HTML pages ya server-side rendering behtar hai. Docs, tools, dashboards aur portfolio ke liye ye tareeqa bilkul theek hai.</p></div>
+  <div class="callout"><b class="t">Aap ka data</b><p>Ye site aap se koi data nahi mangti. Sirf aap ki theme ki pasand aur checklist ki ticks aap ke apne browser mein yaad rakhi jati hain, kisi server par nahi.</p></div>
+
+  <h2 id="d-start">Ab kahan se shuru karein?</h2>
+  <p>Agar aap bilkul naye hain to agla page <b>Basic Concepts</b> hai. Agar aap pehle se concepts jante hain to seedha <b>Setup</b> par jayein. Aur agar aap sirf router ka code chahte hain, to <b>Router ka Code</b> par chale jayein.</p>
+  <p style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" style="background:var(--accent);color:#fff" href="#concepts">Basic Concepts →</a><a class="btn" style="background:var(--panel);color:var(--ink);border:1px solid var(--line)" href="#setup">Seedha Setup</a><a class="btn" style="background:var(--panel);color:var(--ink);border:1px solid var(--line)" href="#router-code">Router ka Code</a></p>
 </section>
 
 <!-- ======================= PAGE 2: CONCEPTS ======================= -->
@@ -1304,7 +1515,7 @@ body::before{background:radial-gradient(640px 420px at 8% 0%,rgba(168,85,247,.16
 <footer class="site-footer">
   <div class="foot-in">
     <div>© 2026 Shell &amp; Router Guide — Sirf HTML, CSS aur JavaScript se bana hua.</div>
-    <div><a href="#home">Home</a><a href="#setup">Setup</a><a href="#shell">Shell</a><a href="#routing">Routing</a><a href="#faq">FAQ</a></div>
+    <div><a href="#home">Home</a><a href="#description">Description</a><a href="#setup">Setup</a><a href="#shell">Shell</a><a href="#routing">Routing</a><a href="#faq">FAQ</a></div>
   </div>
 </footer>
 
@@ -1316,7 +1527,7 @@ body::before{background:radial-gradient(640px 420px at 8% 0%,rgba(168,85,247,.16
   var links = Array.prototype.slice.call(document.querySelectorAll("#nav a[data-page]"));
   var order = links.map(function(a){ return a.dataset.page; });
   var titles = {};
-  links.forEach(function(a){ titles[a.dataset.page] = a.textContent.replace(/^\d+/, "").trim(); });
+  links.forEach(function(a){ titles[a.dataset.page] = a.textContent.replace(a.querySelector(".n").textContent, "").trim(); });
   var main = document.getElementById("main");
   var lastName = null;
 
