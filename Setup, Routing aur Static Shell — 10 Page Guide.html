@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="ur-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setup, Routing aur Static Shell — 10 Page Guide</title>
+<style>
+:root{
+  --bg:#fafafa; --panel:#ffffff; --ink:#0a0a0a; --muted:#52525b; --line:#e4e4e7;
+  --accent:#7c3aed; --accent-2:#16a34a; --accent-soft:#f3ecff; --code-bg:#050505; --code-ink:#e5e7eb;
+  --note:#f5f0ff; --note-b:#7c3aed; --warn:#fff7e6; --warn-b:#f59e0b; --tip:#ecfdf3; --tip-b:#16a34a;
+  --radius:14px; --shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgba(0,0,0,.06);
+  --header-h:62px; --side-w:272px;
+}
+[data-theme="dark"]{
+  --bg:#050507; --panel:#0d0d13; --ink:#f5f5f7; --muted:#a1a1aa; --line:#23232e;
+  --accent:#a855f7; --accent-2:#22c55e; --accent-soft:rgba(168,85,247,.15); --code-bg:#000000; --code-ink:#e5e7eb;
+  --note:#150f26; --note-b:#a855f7; --warn:#221a08; --warn-b:#fbbf24; --tip:#0a1f14; --tip-b:#22c55e;
+  --shadow:0 1px 2px rgba(0,0,0,.6),0 10px 30px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+code,pre,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+:not(pre)>code{background:var(--accent-soft);color:var(--accent);padding:.12em .42em;border-radius:6px;font-size:.88em}
+kbd{background:var(--panel);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:.05em .45em;font-size:.85em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+.skip{position:absolute;left:-999px;top:8px;background:var(--accent);color:#fff;padding:8px 14px;border-radius:8px;z-index:100}
+.skip:focus{left:8px}
+#progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));z-index:60;transition:width .1s}
+/* ---- Attractive + animation layer ---- */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(640px 420px at 8% 0%,color-mix(in srgb,var(--accent) 20%,transparent),transparent),radial-gradient(720px 520px at 100% 18%,color-mix(in srgb,var(--accent-2) 18%,transparent),transparent),radial-gradient(600px 400px at 40% 100%,color-mix(in srgb,#ec4899 10%,transparent),transparent)}
+.site-header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,transparent,var(--accent),var(--accent-2),transparent);opacity:.7}
+.sidebar{background:color-mix(in srgb,var(--panel) 55%,transparent);backdrop-filter:blur(8px)}
+.nav a{transition:transform .18s,background .18s}
+.nav a:hover{transform:translateX(4px)}
+.nav a[aria-current="page"]{box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 40%,transparent)}
+.page h1{background:linear-gradient(120deg,var(--ink) 30%,var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}
+.page .hero h1{background:none;-webkit-text-fill-color:#fff;font-size:clamp(32px,5vw,52px)}
+.hero{position:relative;overflow:hidden;background:linear-gradient(120deg,#4f46e5,#0d9488,#7c3aed,#4f46e5);background-size:300% 300%;animation:flow 12s ease infinite;padding:54px 40px}
+.hero>:not(.orb){position:relative;z-index:1}
+@keyframes flow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.orb{position:absolute;border-radius:50%;opacity:.4;background:radial-gradient(circle at 30% 30%,#fff,transparent 70%);animation:floaty 9s ease-in-out infinite}
+.orb.o1{width:240px;height:240px;right:-50px;top:-70px}
+.orb.o2{width:130px;height:130px;right:24%;bottom:-40px;animation-delay:-3s}
+.orb.o3{width:72px;height:72px;left:48%;top:18px;animation-delay:-5s}
+@keyframes floaty{50%{transform:translateY(-24px) scale(1.07)}}
+.typed-line{font-size:22px;font-weight:700;min-height:1.7em;margin:.6em 0 .2em!important}
+.caret::after{content:"|";margin-left:2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:0 0 30px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 14px;text-align:center;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:38px;line-height:1.1;font-weight:900;background:linear-gradient(135deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{font-size:13px;color:var(--muted)}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.card{position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;left:0;top:0;height:3px;width:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));transform:scaleX(0);transform-origin:left;transition:transform .35s}
+.card:hover::before{transform:scaleX(1)}
+.card:hover{box-shadow:0 14px 36px color-mix(in srgb,var(--accent) 28%,transparent)}
+.btn{box-shadow:0 8px 20px rgba(0,0,0,.18);transition:transform .15s,box-shadow .15s}
+.btn:hover{box-shadow:0 12px 26px rgba(0,0,0,.25)}
+.steps>li{transition:transform .2s,border-color .2s}
+.steps>li:hover{transform:translateX(5px);border-color:var(--accent)}
+/* ---- Live Shell Playground ---- */
+.pg{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px;margin:20px 0;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+.pg-ctl{display:flex;flex-direction:column;gap:16px;font-size:14px}
+.pg-ctl h4{margin:0 0 6px;font-size:11.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
+.pg-ctl label{display:flex;align-items:center;gap:8px;cursor:pointer;margin:4px 0}
+.pg-ctl input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px}
+.pg-ctl input[type=range]{width:100%;accent-color:var(--accent)}
+.pg-ctl select{width:100%;padding:8px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+.sw{display:flex;gap:9px;flex-wrap:wrap}
+.sw button{width:30px;height:30px;border-radius:50%;border:3px solid var(--panel);cursor:pointer;box-shadow:0 0 0 1px var(--line);transition:transform .15s}
+.sw button:hover{transform:scale(1.15)}
+.sw button[aria-pressed="true"]{box-shadow:0 0 0 3px var(--ink)}
+.pg-right{min-width:0}
+.pv{border:1px solid var(--line);border-radius:var(--pr,12px);overflow:hidden;background:#f6f7fb;color:#1b1f2a;font-size:13px;min-height:270px;display:flex;flex-direction:column;transition:background .3s,color .3s,border-radius .2s}
+.pv.dark{background:#0b1020;color:#e7ecf6}
+.pv-h{background:var(--pa);color:var(--pt,#fff);padding:13px 16px;font-weight:700;display:flex;justify-content:space-between;transition:background .3s}
+.pv-body{display:flex;flex:1}
+.pv.right .pv-body{flex-direction:row-reverse}
+.pv-s{width:30%;padding:12px;background:color-mix(in srgb,var(--pa) 13%,transparent);display:flex;flex-direction:column;gap:6px}
+.pv-s i{display:block;padding:7px 9px;border-radius:calc(var(--pr) / 2);font-style:normal}
+.pv-s i:first-child{background:var(--pa);color:var(--pt,#fff)}
+.pv-m{flex:1;padding:16px}
+.pv-m .blk{height:44px;border-radius:var(--pr);background:color-mix(in srgb,var(--pa) 18%,transparent);margin-top:10px}
+.pv-m .blk:nth-child(2){width:70%}
+.pv-f{padding:11px 16px;border-top:1px solid color-mix(in srgb,var(--pa) 30%,transparent);text-align:center;opacity:.85}
+@media (max-width:760px){.pg{grid-template-columns:1fr}.hero{padding:30px 20px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Content par jao</a>
+<div id="progress"></div>
+
+<!-- ============ STATIC SHELL: HEADER ============ -->
+<style>
+.site-header{position:sticky;top:0;z-index:50;height:var(--header-h);display:flex;align-items:center;gap:14px;padding:0 20px;background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+.brand:hover{text-decoration:none}
+.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px}
+.brand small{display:block;font-weight:500;color:var(--muted);font-size:11px;margin-top:-4px}
+.top-nav{display:flex;gap:4px;margin-left:18px}
+.top-nav a{padding:7px 12px;border-radius:9px;color:var(--muted);font-weight:600;font-size:14px}
+.top-nav a:hover{background:var(--accent-soft);color:var(--accent);text-decoration:none}
+.top-nav a[aria-current="page"]{background:var(--accent-soft);color:var(--accent)}
+.spacer{flex:1}
+.icon-btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);height:38px;min-width:38px;padding:0 12px;border-radius:10px;cursor:pointer;font:600 14px/1 inherit;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.icon-btn:hover{border-color:var(--accent);color:var(--accent)}
+#menuBtn{display:none}
+@media (max-width:1000px){.top-nav{display:none}#menuBtn{display:inline-flex}}
+</style>
+<header class="site-header">
+  <button class="icon-btn" id="menuBtn" aria-label="Menu kholo" aria-expanded="false" aria-controls="sidebar">☰</button>
+  <a class="brand" href="#home"><span class="logo">SR</span><span>Shell &amp; Router<small>10 page ki guide</small></span></a>
+  <nav class="top-nav" aria-label="Top navigation">
+    <a href="#home" data-page="home">Home</a>
+    <a href="#setup" data-page="setup">Setup</a>
+    <a href="#shell" data-page="shell">Shell</a>
+    <a href="#routing" data-page="routing">Routing</a>
+    <a href="#faq" data-page="faq">FAQ</a>
+  </nav>
+  <span class="spacer"></span>
+  <button class="icon-btn" id="themeBtn" aria-label="Theme badlo">🌓 <span id="themeLabel">Dark</span></button>
+</header>
+
+<!-- ============ STATIC SHELL: LAYOUT ============ -->
+<style>
+.layout{display:grid;grid-template-columns:var(--side-w) minmax(0,1fr);max-width:1500px;margin:0 auto;min-height:calc(100vh - var(--header-h))}
+.sidebar{position:sticky;top:var(--header-h);align-self:start;height:calc(100vh - var(--header-h));overflow:auto;padding:20px 14px 30px 20px;border-right:1px solid var(--line)}
+.side-search{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:14px;margin-bottom:14px}
+.side-search:focus{outline:2px solid var(--accent);border-color:transparent}
+.nav-group{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:700;margin:18px 10px 6px}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;color:var(--ink);font-size:14.5px;font-weight:550}
+.nav a:hover{background:var(--accent-soft);text-decoration:none}
+.nav a .n{width:24px;height:24px;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:12px;display:grid;place-items:center;font-weight:700;flex:none}
+.nav a[aria-current="page"]{background:var(--accent);color:#fff}
+.nav a[aria-current="page"] .n{background:rgba(255,255,255,.2);color:#fff}
+.nav a.hide{display:none}
+.side-foot{margin:22px 10px 0;font-size:12.5px;color:var(--muted)}
+.content-wrap{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:36px;padding:34px 36px 60px}
+main{min-width:0;max-width:860px}
+.toc{position:sticky;top:calc(var(--header-h) + 24px);align-self:start;font-size:13.5px;border-left:2px solid var(--line);padding-left:16px;max-height:70vh;overflow:auto}
+.toc b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:8px}
+.toc a{display:block;color:var(--muted);padding:4px 0;line-height:1.4}
+.toc a:hover{color:var(--accent);text-decoration:none}
+.scrim{display:none}
+@media (max-width:1180px){.content-wrap{grid-template-columns:minmax(0,1fr)}.toc{display:none}}
+@media (max-width:1000px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .sidebar{position:fixed;left:0;top:var(--header-h);width:var(--side-w);max-width:86vw;background:var(--panel);z-index:45;transform:translateX(-102%);transition:transform .25s;box-shadow:var(--shadow)}
+  body.menu-open .sidebar{transform:none}
+  body.menu-open .scrim{display:block;position:fixed;inset:var(--header-h) 0 0 0;background:rgba(0,0,0,.4);z-index:44}
+  .content-wrap{padding:24px 18px 50px}
+}
+</style>
+<div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="Pages ki list">
+    <input class="side-search" id="navSearch" type="search" placeholder="Page dhoondo…" aria-label="Page dhoondo">
+    <nav class="nav" id="nav">
+      <div class="nav-group">Shuruaat</div>
+      <a href="#home" data-page="home"><span class="n">1</span>Home / Overview</a>
+      <a href="#concepts" data-page="concepts"><span class="n">2</span>Basic Concepts</a>
+      <a href="#setup" data-page="setup"><span class="n">3</span>Setup</a>
+      <a href="#structure" data-page="structure"><span class="n">4</span>Folder Structure</a>
+      <div class="nav-group">Static Shell</div>
+      <a href="#shell" data-page="shell"><span class="n">5</span>Static Shell Banana</a>
+      <a href="#styling" data-page="styling"><span class="n">6</span>CSS Design System</a>
+      <div class="nav-group">Routing</div>
+      <a href="#routing" data-page="routing"><span class="n">7</span>Routing Basics</a>
+      <a href="#router-code" data-page="router-code"><span class="n">8</span>Router ka Code</a>
+      <div class="nav-group">Practice</div>
+      <a href="#practice" data-page="practice"><span class="n">9</span>Practice Projects</a>
+      <a href="#faq" data-page="faq"><span class="n">10</span>FAQ, Deploy, Checklist</a>
+    </nav>
+    <p class="side-foot">Tip: <kbd>/</kbd> dabao to search focus hoga. <kbd>←</kbd> <kbd>→</kbd> se pichla / agla page.</p>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <div class="content-wrap">
+  <main id="main" tabindex="-1">
+
+<!-- ======================= PAGE STYLES ======================= -->
+<style>
+.page{display:none;animation:fade .35s ease}
+.page.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.crumbs{font-size:13px;color:var(--muted);margin-bottom:10px}
+.crumbs a{color:var(--muted)}
+.page h1{font-size:clamp(30px,4.4vw,44px);line-height:1.12;letter-spacing:-.025em;margin:.1em 0 .35em}
+.lead{font-size:18.5px;color:var(--muted);margin:0 0 26px}
+.page h2{font-size:26px;letter-spacing:-.015em;margin:2.2em 0 .5em;padding-top:.4em;scroll-margin-top:84px}
+.page h2::before{content:"";display:inline-block;width:8px;height:22px;border-radius:4px;background:linear-gradient(var(--accent),var(--accent-2));margin-right:10px;vertical-align:-3px}
+.page h3{font-size:19px;margin:1.6em 0 .3em;scroll-margin-top:84px}
+.page p{margin:.7em 0}
+.page ul,.page ol{padding-left:1.3em}
+.page li{margin:.35em 0}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin-right:6px}
+.hero{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;border-radius:22px;padding:38px 34px;box-shadow:var(--shadow);margin-bottom:30px}
+.hero h1{margin:.1em 0 .3em;color:#fff}
+.hero p{color:rgba(255,255,255,.9);font-size:18px;margin:.4em 0;max-width:640px}
+.hero .btns{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:11px;font-weight:700;font-size:15px;border:0;cursor:pointer;background:#fff;color:#2b2f8f}
+.btn:hover{text-decoration:none;transform:translateY(-1px)}
+.btn.ghost{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin:18px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);color:var(--ink);display:block;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-3px);border-color:var(--accent);text-decoration:none}
+.card .k{font-size:12px;font-weight:800;color:var(--accent);letter-spacing:.08em}
+.card h3{margin:.3em 0 .2em;font-size:17px}
+.card p{margin:0;font-size:14px;color:var(--muted);line-height:1.55}
+.callout{border-left:4px solid var(--note-b);background:var(--note);border-radius:10px;padding:14px 18px;margin:20px 0}
+.callout.warn{border-color:var(--warn-b);background:var(--warn)}
+.callout.tip{border-color:var(--tip-b);background:var(--tip)}
+.callout b.t{display:block;margin-bottom:2px}
+.callout p{margin:.3em 0}
+.code{position:relative;margin:18px 0;border-radius:12px;overflow:hidden;background:var(--code-bg);border:1px solid var(--line)}
+.code .cap{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:rgba(255,255,255,.06);color:#94a3b8;font:600 12px/1 ui-monospace,monospace}
+.code button{background:rgba(255,255,255,.1);color:#cbd5e1;border:0;border-radius:7px;padding:5px 10px;cursor:pointer;font:600 12px/1 inherit}
+.code button:hover{background:rgba(255,255,255,.2)}
+.code pre{margin:0;padding:16px;overflow:auto;color:var(--code-ink);font-size:13.5px;line-height:1.65;tab-size:2}
+.table-wrap{overflow:auto;margin:18px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--accent-soft);color:var(--accent);font-size:12.5px;text-transform:uppercase;letter-spacing:.06em}
+tr:last-child td{border-bottom:0}
+.steps{counter-reset:s;list-style:none;padding:0!important}
+.steps>li{counter-increment:s;position:relative;padding:14px 16px 14px 62px;background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:10px 0}
+.steps>li::before{content:counter(s);position:absolute;left:16px;top:14px;width:32px;height:32px;border-radius:10px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:800}
+.steps>li b{display:block}
+.flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:20px 0}
+.flow .box{flex:1 1 130px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;font-size:14px}
+.flow .box b{display:block;color:var(--accent)}
+.flow .arrow{align-self:center;color:var(--muted);font-weight:800}
+.shell-demo{border:2px dashed var(--line);border-radius:14px;padding:10px;margin:20px 0;display:grid;grid-template-columns:110px 1fr;grid-template-rows:auto 150px auto;gap:8px;font-size:13px;font-weight:700;text-align:center}
+.shell-demo div{border-radius:10px;display:grid;place-items:center;padding:8px}
+.shell-demo .h{grid-column:1/3;background:var(--accent-soft);color:var(--accent)}
+.shell-demo .s{background:#e0f7f3;color:#0f766e}
+.shell-demo .m{background:#fff1d6;color:#a16207;border:2px solid var(--warn-b)}
+.shell-demo .f{grid-column:1/3;background:var(--accent-soft);color:var(--accent)}
+[data-theme="dark"] .shell-demo .s{background:#0f2a26;color:#5eead4}
+[data-theme="dark"] .shell-demo .m{background:#2d2310;color:#fcd34d}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:48px 0 0}
+.pager a{display:block;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;color:var(--ink)}
+.pager a:hover{border-color:var(--accent);text-decoration:none}
+.pager small{display:block;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+.pager .next{text-align:right}
+.pager .empty{visibility:hidden}
+.demo{border:1px solid var(--line);background:var(--panel);border-radius:var(--radius);padding:18px;margin:20px 0;box-shadow:var(--shadow)}
+.demo .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.demo .tabs button{border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 14px;border-radius:9px;cursor:pointer;font:600 14px/1 inherit}
+.demo .tabs button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.demo .urlbar{font:13px/1 ui-monospace,monospace;background:var(--bg);border:1px solid var(--line);padding:9px 12px;border-radius:9px;margin-bottom:12px;color:var(--muted)}
+.demo .view{padding:14px;border-radius:10px;background:var(--accent-soft)}
+.demo .log{font:12.5px/1.6 ui-monospace,monospace;color:var(--muted);margin-top:10px;max-height:110px;overflow:auto}
+.check{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);background:var(--panel);border-radius:11px;margin:8px 0;cursor:pointer}
+.check input{margin-top:6px;width:18px;height:18px;accent-color:var(--accent)}
+.meter{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0 4px}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .3s}
+details.faq{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:0 18px;margin:10px 0}
+details.faq summary{cursor:pointer;padding:15px 0;font-weight:700;list-style:none}
+details.faq summary::after{content:"+";float:right;color:var(--accent);font-size:20px;line-height:1}
+details.faq[open] summary::after{content:"–"}
+details.faq[open]{border-color:var(--accent)}
+.err404{text-align:center;padding:60px 10px}
+.err404 .big{font-size:96px;font-weight:900;background:linear-gradient(135deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1}
+@media (max-width:560px){.hero{padding:26px 20px}.pager{grid-template-columns:1fr}.shell-demo{grid-template-columns:70px 1fr}}
+</style>
+
+<!-- ======================= PAGE 1: HOME ======================= -->
+<section class="page" id="page-home" data-title="Home / Overview">
+  <div class="hero">
+    <span class="badge" style="background:rgba(255,255,255,.2);color:#fff">Complete Guide · 10 Pages</span>
+    <span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span>
+    <h1>Setup, Routing aur Static Shell</h1>
+    <p class="typed-line">Seekho: <span id="typed" class="caret"></span></p>
+    <p>Ye guide aap ko zero se sikhati hai ke sirf <b>HTML, CSS aur JavaScript</b> se ek multi-page website kaise banate hain — bina kisi framework ke. Ye page khud isi tareeqe se bana hua hai: ek static shell, aur uske andar hash-routing se badalte 10 pages.</p>
+    <div class="btns">
+      <a class="btn" href="#concepts">Shuru karo →</a>
+      <a class="btn ghost" href="#practice">Seedha practice par</a>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b data-count="10">0</b><span>Lambe Pages</span></div>
+    <div class="stat"><b data-count="5">0</b><span>Practice Projects</span></div>
+    <div class="stat"><b data-count="15">0</b><span>Checklist Points</span></div>
+    <div class="stat"><b data-count="0">0</b><span>Frameworks Chahiye</span></div>
+  </div>
+  <div class="crumbs">Home</div>
+  <h2 id="h-kya-seekhenge">Is guide mein kya seekhenge?</h2>
+  <p>Aksar beginners ek hi HTML file mein sab kuch likh dete hain, aur jab pages barhte hain to har page par header, sidebar aur footer copy-paste karna parta hai. Is guide ka maqsad ye hai ke aap <b>ek baar</b> shell banayein aur baqi sab kuch us ke andar load ho.</p>
+  <p>Hum 3 bari cheezein seekhenge, aur har ek ke liye alag pages hain:</p>
+  <div class="cards">
+    <a class="card" href="#setup"><span class="k">PART 1</span><h3>Setup</h3><p>Tools, folder, local server aur pehli file — kaam shuru karne ki puri tayyari.</p></a>
+    <a class="card" href="#shell"><span class="k">PART 2</span><h3>Static Shell</h3><p>Header, sidebar, footer aur content area — wo hissa jo kabhi reload nahi hota.</p></a>
+    <a class="card" href="#routing"><span class="k">PART 3</span><h3>Routing</h3><p>URL ke hisab se page badalna, active link, 404 aur params.</p></a>
+  </div>
+
+  <h2 id="h-page-map">10 pages ka map</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>#</th><th>Page</th><th>Kya milega</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><a href="#home">Home</a></td><td>Overview, roadmap, requirements</td></tr>
+      <tr><td>2</td><td><a href="#concepts">Basic Concepts</a></td><td>MPA vs SPA, shell, router ke asaan matlab</td></tr>
+      <tr><td>3</td><td><a href="#setup">Setup</a></td><td>VS Code, server, git, pehli file</td></tr>
+      <tr><td>4</td><td><a href="#structure">Folder Structure</a></td><td>Files ka sahi tarteeb, naming rules</td></tr>
+      <tr><td>5</td><td><a href="#shell">Static Shell</a></td><td>HTML + CSS grid se layout</td></tr>
+      <tr><td>6</td><td><a href="#styling">CSS Design System</a></td><td>Variables, dark mode, responsive</td></tr>
+      <tr><td>7</td><td><a href="#routing">Routing Basics</a></td><td>hashchange, route table, 404</td></tr>
+      <tr><td>8</td><td><a href="#router-code">Router ka Code</a></td><td>Poora router.js, params, history API</td></tr>
+      <tr><td>9</td><td><a href="#practice">Practice Projects</a></td><td>5 projects, step by step</td></tr>
+      <tr><td>10</td><td><a href="#faq">FAQ, Deploy, Checklist</a></td><td>Errors, hosting, final checklist</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 id="h-requirements">Aap ko kya aana chahiye</h2>
+  <ul>
+    <li>HTML ke basic tags (<code>div</code>, <code>a</code>, <code>nav</code>, <code>section</code>)</li>
+    <li>CSS ka basic idea (selector, margin, padding, flex)</li>
+    <li>JavaScript mein variables, functions aur <code>addEventListener</code></li>
+  </ul>
+  <div class="callout tip"><b class="t">Tip</b><p>Agar upar ki cheezein poori yaad nahi, ghabrayein nahi. Har page mein code ke saath saaf wazahat di gayi hai. Behtar ye hai ke har code block ko khud type karein, sirf copy na karein.</p></div>
+
+  <h2 id="h-roadmap">Seekhne ka raasta</h2>
+  <div class="flow">
+    <div class="box"><b>Concepts</b>Idea samjho</div><span class="arrow">→</span>
+    <div class="box"><b>Setup</b>Tayyari</div><span class="arrow">→</span>
+    <div class="box"><b>Shell</b>Layout</div><span class="arrow">→</span>
+    <div class="box"><b>Router</b>Pages badlo</div><span class="arrow">→</span>
+    <div class="box"><b>Deploy</b>Online karo</div>
+  </div>
+  <p>Pehle 4 pages tayyari aur buniyad ke hain, 5 aur 6 shell ke, 7 aur 8 router ke. Page 9 mein aap sab kuch apne haath se banayenge, aur page 10 mein errors, hosting aur final checklist hai.</p>
+</section>
+
+<!-- ======================= PAGE 2: CONCEPTS ======================= -->
+<section class="page" id="page-concepts" data-title="Basic Concepts">
+  <div class="crumbs"><a href="#home">Home</a> / Basic Concepts</div>
+  <h1>Basic Concepts</h1>
+  <p class="lead">Code likhne se pehle 4 lafzon ka matlab samajh lein: MPA, SPA, Static Shell aur Router. Inhein samajh liya to baqi guide bohat asaan lagegi.</p>
+
+  <h2 id="c-mpa">MPA — Multi-Page Application</h2>
+  <p>Ye sab se purana tareeqa hai. Har page ki apni alag <code>.html</code> file hoti hai: <code>index.html</code>, <code>about.html</code>, <code>contact.html</code>. Jab aap link par click karte hain to browser <b>poora page dobara</b> server se mangwata hai.</p>
+  <ul>
+    <li><b>Faida:</b> Bohat simple, SEO ke liye behtareen, har page ka apna URL.</li>
+    <li><b>Nuqsan:</b> Har page par header/footer dobara likhna parta hai, aur page badalte waqt screen flash karti hai.</li>
+  </ul>
+
+  <h2 id="c-spa">SPA — Single Page Application</h2>
+  <p>Is mein sirf ek <code>index.html</code> hoti hai. Jab aap link par click karte hain to browser naya page <b>nahi</b> mangwata; JavaScript sirf beech ka hissa badal deta hai. Gmail, Trello aur Notion isi tarah kaam karte hain.</p>
+  <ul>
+    <li><b>Faida:</b> Tez, smooth, shell sirf ek baar load hota hai.</li>
+    <li><b>Nuqsan:</b> JavaScript par depend karta hai; routing ka code khud likhna parta hai (jo hum is guide mein seekhenge).</li>
+  </ul>
+
+  <div class="table-wrap"><table>
+    <thead><tr><th>Cheez</th><th>MPA</th><th>SPA</th></tr></thead>
+    <tbody>
+      <tr><td>HTML files</td><td>Har page ki alag</td><td>Aam tor par ek</td></tr>
+      <tr><td>Page badalna</td><td>Full reload</td><td>Sirf content badalta hai</td></tr>
+      <tr><td>Header / Footer</td><td>Har file mein repeat</td><td>Ek baar, shell mein</td></tr>
+      <tr><td>Routing</td><td>Browser / server karta hai</td><td>JavaScript karta hai</td></tr>
+      <tr><td>Seekhna</td><td>Bohat asaan</td><td>Thora sa zyada, magar fayda mand</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 id="c-shell">Static Shell kya hai?</h2>
+  <p>Static Shell website ka wo <b>hissa hai jo kabhi nahi badalta</b>: upar ka header, side ka menu, neeche ka footer. Ye ek baar HTML mein likha jata hai. Beech mein ek khali jagah hoti hai (hum use <i>outlet</i> kehte hain) jahan har route ka content aa kar baith jata hai.</p>
+  <div class="shell-demo" aria-label="Shell ka naqsha">
+    <div class="h">HEADER (static)</div>
+    <div class="s">SIDEBAR<br>(static)</div>
+    <div class="m">OUTLET — yahan page badalta hai</div>
+    <div class="f">FOOTER (static)</div>
+  </div>
+  <p>Is naqshe mein sirf peela dabba badalta hai. Baqi sab kuch jaisa hai waisa rehta hai. Isi ko “app shell” bhi kehte hain.</p>
+
+  <h2 id="c-router">Router kya hai?</h2>
+  <p>Router ek chota sa JavaScript hissa hai jo <b>URL dekhta hai</b> aur faisla karta hai ke outlet mein kaun sa content dikhana hai. Is ka kaam 4 qadam mein hota hai:</p>
+  <div class="flow">
+    <div class="box"><b>1. Click</b>User link dabata hai</div><span class="arrow">→</span>
+    <div class="box"><b>2. URL</b><code>#setup</code> ban jata hai</div><span class="arrow">→</span>
+    <div class="box"><b>3. Event</b><code>hashchange</code> chalta hai</div><span class="arrow">→</span>
+    <div class="box"><b>4. Render</b>Outlet badal jata hai</div>
+  </div>
+
+  <h2 id="c-hash-history">Hash routing vs History routing</h2>
+  <p>SPA mein URL badalne ke 2 tareeqe hain:</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th></th><th>Hash routing</th><th>History routing</th></tr></thead>
+    <tbody>
+      <tr><td>URL ki shakal</td><td><code>site.com/#about</code></td><td><code>site.com/about</code></td></tr>
+      <tr><td>Server setting</td><td>Koi zarurat nahi</td><td>Har path par <code>index.html</code> dena parta hai</td></tr>
+      <tr><td>Hosting</td><td>Kahin bhi chalta hai</td><td>Rewrite rule chahiye</td></tr>
+      <tr><td>Beginners ke liye</td><td>Behtareen</td><td>Baad mein seekhein</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout"><b class="t">Is guide mein hum kya use karenge?</b><p>Hash routing, kyunke ye har jagah chalta hai — local file se le kar GitHub Pages tak. History API ka tareeqa page 8 mein dikhaya gaya hai taake aap aage ja sakein.</p></div>
+
+  <h2 id="c-jargon">Chhoti dictionary</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Lafz</th><th>Matlab</th></tr></thead>
+    <tbody>
+      <tr><td>Route</td><td>Ek URL aur us ka content, jaise <code>#setup</code> → Setup page</td></tr>
+      <tr><td>Outlet / Mount point</td><td>Wo khali jagah jahan page ka content lagta hai</td></tr>
+      <tr><td>View</td><td>Ek page ka HTML, jo outlet mein dikhta hai</td></tr>
+      <tr><td>Fallback / 404</td><td>Jab URL kisi route se match na kare</td></tr>
+      <tr><td>Active link</td><td>Menu ka wo link jo is waqt khula page dikhata hai</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ======================= PAGE 3: SETUP ======================= -->
+<section class="page" id="page-setup" data-title="Setup">
+  <div class="crumbs"><a href="#home">Home</a> / Setup</div>
+  <h1>Setup — Tayyari</h1>
+  <p class="lead">Is page mein aap apna kaam ka mahol tayyar karenge: editor, browser, folder, local server aur ek chalti hui pehli file. Taqreeban 15 minute lagenge.</p>
+
+  <h2 id="s-tools">Zaruri tools</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Tool</th><th>Zarurat</th><th>Kahan se</th></tr></thead>
+    <tbody>
+      <tr><td>Code editor</td><td>Zaruri</td><td>VS Code (free)</td></tr>
+      <tr><td>Browser</td><td>Zaruri</td><td>Chrome, Edge ya Firefox</td></tr>
+      <tr><td>Local server</td><td>Zaruri</td><td>Live Server extension, Python ya Node</td></tr>
+      <tr><td>Git</td><td>Tavsiya</td><td>git-scm.com</td></tr>
+      <tr><td>Node.js</td><td>Optional</td><td>nodejs.org (sirf <code>npx serve</code> ke liye)</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 id="s-steps">Qadam ba qadam</h2>
+  <ol class="steps">
+    <li><b>VS Code install karein</b>Install karne ke baad ye extensions lagayein: <i>Live Server</i>, <i>Prettier</i> aur <i>Auto Rename Tag</i>.</li>
+    <li><b>Project ka folder banayein</b>Desktop par <code>shell-router</code> naam ka folder banayein aur VS Code mein <i>File → Open Folder</i> se kholein.</li>
+    <li><b>Folder ke andar files banayein</b>Neeche wali structure ke mutabiq <code>index.html</code>, <code>css/style.css</code> aur <code>js/app.js</code> banayein.</li>
+    <li><b>Local server chalayein</b>Live Server se ya terminal ke command se (neeche dekhein).</li>
+    <li><b>Browser mein kholein</b>Address <code>http://localhost:5500</code> ya <code>http://localhost:8000</code> hoga.</li>
+    <li><b>DevTools kholein</b><kbd>F12</kbd> dabayein, <i>Console</i> tab dekhein. Koi laal error nahi hona chahiye.</li>
+  </ol>
+
+  <h2 id="s-server">Local server kyun zaruri hai?</h2>
+  <p>Aap <code>index.html</code> par double click kar ke bhi file khol sakte hain (<code>file://</code>). Lekin jaise hi aap ES modules (<code>import</code>) ya <code>fetch()</code> use karenge, browser unhein <b>block</b> kar dega. Is liye shuru se hi server par kaam karna behtar hai.</p>
+  <h3 id="s-server-py">Option 1: Python</h3>
+  <div class="code"><div class="cap"><span>terminal</span><button class="copy">Copy</button></div><pre><code>cd shell-router
+python -m http.server 8000
+# phir browser mein kholein: http://localhost:8000</code></pre></div>
+  <h3 id="s-server-node">Option 2: Node.js</h3>
+  <div class="code"><div class="cap"><span>terminal</span><button class="copy">Copy</button></div><pre><code>cd shell-router
+npx serve .
+# ya
+npx http-server -p 8000</code></pre></div>
+  <h3 id="s-server-live">Option 3: VS Code Live Server</h3>
+  <p><code>index.html</code> par right click karein aur <b>Open with Live Server</b> chunein. File save karte hi page khud refresh ho jayega.</p>
+
+  <h2 id="s-first">Pehli index.html</h2>
+  <p>Ye wo sab se chhoti file hai jis se hum shuru karenge. Is mein shell ki jagah abhi sirf nishan hain.</p>
+  <div class="code"><div class="cap"><span>index.html</span><button class="copy">Copy</button></div><pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;Mera Shell App&lt;/title&gt;
+  &lt;link rel="stylesheet" href="css/style.css"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;header&gt;Header&lt;/header&gt;
+  &lt;main id="app"&gt;Yahan page aayega&lt;/main&gt;
+  &lt;footer&gt;Footer&lt;/footer&gt;
+
+  &lt;script src="js/app.js" defer&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre></div>
+  <div class="code"><div class="cap"><span>js/app.js</span><button class="copy">Copy</button></div><pre><code>console.log("App chal gayi!");
+document.querySelector("#app").textContent = "JavaScript kaam kar rahi hai.";</code></pre></div>
+  <div class="callout tip"><b class="t">Test</b><p>Agar browser mein “JavaScript kaam kar rahi hai.” likha nazar aaye to aap ka setup bilkul theek hai.</p></div>
+
+  <h2 id="s-git">Git shuru karein (tavsiya)</h2>
+  <div class="code"><div class="cap"><span>terminal</span><button class="copy">Copy</button></div><pre><code>git init
+git add .
+git commit -m "Pehli commit: basic setup"</code></pre></div>
+  <p>Har bare qadam ke baad commit karein; agar kuch kharab ho jaye to aap pichle theek version par wapas ja sakte hain.</p>
+
+  <h2 id="s-problems">Aam masail</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Masla</th><th>Wajah</th><th>Hal</th></tr></thead>
+    <tbody>
+      <tr><td>Page khali hai</td><td>Script ka path ghalat</td><td>DevTools → Network mein 404 dekhein</td></tr>
+      <tr><td>CSS nahi lag rahi</td><td><code>href</code> mein spelling ghalat</td><td>Path <code>css/style.css</code> check karein</td></tr>
+      <tr><td>CORS error</td><td><code>file://</code> se khola</td><td>Local server chalayein</td></tr>
+      <tr><td>Change nazar nahi aata</td><td>Browser cache</td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ======================= PAGE 4: STRUCTURE ======================= -->
+<section class="page" id="page-structure" data-title="Folder Structure">
+  <div class="crumbs"><a href="#home">Home</a> / Folder Structure</div>
+  <h1>Folder Structure</h1>
+  <p class="lead">Jab project chhota ho to sab kuch ek folder mein chal jata hai. Lekin 10 pages ke baad files bikhar jati hain. Shuru se hi saaf tarteeb rakhna baad mein bohat waqt bachata hai.</p>
+
+  <h2 id="f-tree">Tajweez karda structure</h2>
+  <div class="code"><div class="cap"><span>folder tree</span><button class="copy">Copy</button></div><pre><code>shell-router/
+├── index.html              # Static shell (header, sidebar, outlet, footer)
+├── css/
+│   ├── base.css            # reset, variables, typography
+│   ├── layout.css          # shell ka grid
+│   └── components.css      # button, card, callout
+├── js/
+│   ├── app.js              # entry point
+│   ├── router.js           # routing ka dil
+│   ├── routes.js           # route table
+│   └── ui.js               # menu toggle, theme, wagera
+├── views/
+│   ├── home.html
+│   ├── about.html
+│   └── contact.html
+├── assets/
+│   ├── img/
+│   └── icons/
+└── README.md</code></pre></div>
+
+  <h2 id="f-roles">Har file ka kaam</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>File / Folder</th><th>Kaam</th><th>Kab badalti hai</th></tr></thead>
+    <tbody>
+      <tr><td><code>index.html</code></td><td>Shell: header, nav, outlet, footer</td><td>Bohat kam</td></tr>
+      <tr><td><code>css/base.css</code></td><td>Colors, fonts, reset</td><td>Design badalte waqt</td></tr>
+      <tr><td><code>css/layout.css</code></td><td>Grid, sticky, responsive</td><td>Layout badalte waqt</td></tr>
+      <tr><td><code>js/router.js</code></td><td>URL parhna, view dikhana</td><td>Sirf naye feature par</td></tr>
+      <tr><td><code>js/routes.js</code></td><td>Kaun sa URL kaun sa page</td><td>Naya page jorte waqt</td></tr>
+      <tr><td><code>views/*.html</code></td><td>Har page ka andar ka content</td><td>Sab se zyada</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 id="f-naming">Naming ke usool</h2>
+  <ul>
+    <li>Sirf <b>chhote harf</b> aur dash use karein: <code>contact-us.html</code>, <code>ContactUs.html</code> nahi.</li>
+    <li>Space kabhi nahi: <code>my page.html</code> ki jagah <code>my-page.html</code>.</li>
+    <li>Route ka naam aur file ka naam ek jaisa rakhein: <code>#about</code> → <code>views/about.html</code>.</li>
+    <li>Images ke naam batayein ke wo kya hain: <code>hero-banner.jpg</code>, <code>img1.jpg</code> nahi.</li>
+  </ul>
+
+  <h2 id="f-split">CSS ko hisson mein kyun baantein?</h2>
+  <p>Ek 2000 line ki <code>style.css</code> mein cheez dhoondna mushkil hota hai. Hissa hissa kar dein to har file ka ek saaf maqsad hota hai. Baad mein <code>index.html</code> mein sab ko is tarteeb se jodein:</p>
+  <div class="code"><div class="cap"><span>index.html — head</span><button class="copy">Copy</button></div><pre><code>&lt;link rel="stylesheet" href="css/base.css"&gt;
+&lt;link rel="stylesheet" href="css/layout.css"&gt;
+&lt;link rel="stylesheet" href="css/components.css"&gt;</code></pre></div>
+  <div class="callout warn"><b class="t">Tarteeb ahem hai</b><p>CSS mein baad wali file pehli ko override kar sakti hai. Isi liye pehle <code>base</code>, phir <code>layout</code>, aakhir mein <code>components</code> rakhein.</p></div>
+
+  <h2 id="f-modules">JavaScript ko modules mein baantna</h2>
+  <p>Modern browsers ES modules samajhte hain. Is se har file apna kaam karti hai aur aap <code>import</code> / <code>export</code> se unhein jorte hain.</p>
+  <div class="code"><div class="cap"><span>js/routes.js</span><button class="copy">Copy</button></div><pre><code>export const routes = {
+  "home":    { title: "Home",    view: "views/home.html" },
+  "about":   { title: "About",   view: "views/about.html" },
+  "contact": { title: "Contact", view: "views/contact.html" }
+};
+export const fallback = "home";</code></pre></div>
+  <div class="code"><div class="cap"><span>js/app.js</span><button class="copy">Copy</button></div><pre><code>import { routes, fallback } from "./routes.js";
+import { startRouter } from "./router.js";
+
+startRouter({ routes, fallback, outlet: "#app" });</code></pre></div>
+  <div class="code"><div class="cap"><span>index.html</span><button class="copy">Copy</button></div><pre><code>&lt;script type="module" src="js/app.js"&gt;&lt;/script&gt;</code></pre></div>
+  <div class="callout"><b class="t">Yaad rakhein</b><p><code>type="module"</code> sirf local server ya hosting par chalta hai, <code>file://</code> par nahi. Is liye page 3 ka server setup zaruri tha.</p></div>
+
+  <h2 id="f-one-file">Aur agar sirf ek file chahiye ho?</h2>
+  <p>Ye page jo aap abhi parh rahe hain, wo ek hi <code>index.html</code> mein hai: har page ek <code>&lt;section&gt;</code> hai aur router sirf ek ko dikhata hai. Ye tareeqa chhote sites, demos aur sharing ke liye behtareen hai. Zyada pages hon to <code>views/</code> wala tareeqa better hai.</p>
+</section>
+
+<!-- ======================= PAGE 5: SHELL ======================= -->
+<section class="page" id="page-shell" data-title="Static Shell Banana">
+  <div class="crumbs"><a href="#home">Home</a> / Static Shell</div>
+  <h1>Static Shell Banana</h1>
+  <p class="lead">Ab hum asli kaam shuru karte hain. Shell ke 4 hisse hain: header, sidebar, main (outlet) aur footer. Pehle HTML, phir CSS Grid se layout.</p>
+
+  <h2 id="sh-play">Live Shell Playground ✨</h2>
+  <p>Seekhne ka sab se tez tareeqa: khud badal kar dekhein. Neeche ke controls se header, sidebar, footer on/off karein, rang aur gol kinare badlein. Preview <b>usi waqt</b> badalta hai, aur neeche aap ka apna HTML + CSS code khud ban jata hai jise Copy kar sakte hain.</p>
+  <div class="pg">
+    <div class="pg-ctl">
+      <div><h4>Hisse</h4>
+        <label><input type="checkbox" id="pgH" checked> Header</label>
+        <label><input type="checkbox" id="pgS" checked> Sidebar</label>
+        <label><input type="checkbox" id="pgF" checked> Footer</label></div>
+      <div><h4>Sidebar ki jagah</h4>
+        <select id="pgSide" aria-label="Sidebar ki jagah"><option value="left">Left (bayen)</option><option value="right">Right (dayen)</option></select></div>
+      <div><h4>Rang</h4>
+        <div class="sw" id="pgSw">
+          <button data-c="#a855f7" style="background:#a855f7" aria-label="Purple" aria-pressed="true"></button>
+          <button data-c="#22c55e" style="background:#22c55e" aria-label="Green" aria-pressed="false"></button>
+          <button data-c="#06b6d4" style="background:#06b6d4" aria-label="Cyan" aria-pressed="false"></button>
+          <button data-c="#ec4899" style="background:#ec4899" aria-label="Pink" aria-pressed="false"></button>
+          <button data-c="#f5f5f7" style="background:#f5f5f7" aria-label="White" aria-pressed="false"></button>
+        </div></div>
+      <div><h4>Gol kinare: <span id="pgRv">12</span>px</h4>
+        <input type="range" id="pgR" min="0" max="24" value="12" aria-label="Gol kinare"></div>
+      <label><input type="checkbox" id="pgD" checked> Dark preview</label>
+    </div>
+    <div class="pg-right">
+      <div class="pv dark" id="pv">
+        <div class="pv-h" id="pvH"><span>Mera App</span><span>Home · About · Contact</span></div>
+        <div class="pv-body">
+          <div class="pv-s" id="pvS"><i>Home</i><i>About</i><i>Contact</i></div>
+          <div class="pv-m"><b>Outlet</b> — yahan page badalta hai<div class="blk"></div><div class="blk"></div></div>
+        </div>
+        <div class="pv-f" id="pvF">© 2026 Mera App</div>
+      </div>
+      <div class="code"><div class="cap"><span>Aap ka generated code</span><button class="copy">Copy</button></div><pre><code id="pgCode"></code></pre></div>
+    </div>
+  </div>
+
+  <h2 id="sh-html">Semantic HTML</h2>
+  <p>Har hissa uske sahi tag mein likhein. Is se screen reader ko, search engine ko aur khud aap ko code samajhna asaan hota hai.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Hissa</th><th>Tag</th><th>Wajah</th></tr></thead>
+    <tbody>
+      <tr><td>Upar ki patti</td><td><code>&lt;header&gt;</code></td><td>Logo, search, theme button</td></tr>
+      <tr><td>Menu</td><td><code>&lt;nav&gt;</code></td><td>Links ki list</td></tr>
+      <tr><td>Pehlu ka hissa</td><td><code>&lt;aside&gt;</code></td><td>Sidebar</td></tr>
+      <tr><td>Asli content</td><td><code>&lt;main&gt;</code></td><td>Ek page par sirf ek</td></tr>
+      <tr><td>Neeche ki patti</td><td><code>&lt;footer&gt;</code></td><td>Copyright, links</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="code"><div class="cap"><span>index.html — body</span><button class="copy">Copy</button></div><pre><code>&lt;a class="skip" href="#app"&gt;Content par jao&lt;/a&gt;
+
+&lt;header class="site-header"&gt;
+  &lt;button id="menuBtn" aria-label="Menu" aria-expanded="false"&gt;☰&lt;/button&gt;
+  &lt;a class="brand" href="#home"&gt;Mera App&lt;/a&gt;
+  &lt;nav class="top-nav" aria-label="Top"&gt;
+    &lt;a href="#home"&gt;Home&lt;/a&gt;
+    &lt;a href="#about"&gt;About&lt;/a&gt;
+    &lt;a href="#contact"&gt;Contact&lt;/a&gt;
+  &lt;/nav&gt;
+&lt;/header&gt;
+
+&lt;div class="layout"&gt;
+  &lt;aside class="sidebar" id="sidebar"&gt;
+    &lt;nav aria-label="Pages"&gt;
+      &lt;a href="#home"&gt;Home&lt;/a&gt;
+      &lt;a href="#about"&gt;About&lt;/a&gt;
+      &lt;a href="#contact"&gt;Contact&lt;/a&gt;
+    &lt;/nav&gt;
+  &lt;/aside&gt;
+
+  &lt;main id="app" tabindex="-1"&gt;
+    &lt;!-- Router yahan content daalega --&gt;
+  &lt;/main&gt;
+&lt;/div&gt;
+
+&lt;footer class="site-footer"&gt;© 2026 Mera App&lt;/footer&gt;</code></pre></div>
+
+  <h2 id="sh-grid">CSS Grid se layout</h2>
+  <p>Shell ke liye Grid sab se saaf tareeqa hai. Sidebar ki chaurai fix, baqi jagah main ko.</p>
+  <div class="code"><div class="cap"><span>css/layout.css</span><button class="copy">Copy</button></div><pre><code>:root { --header-h: 62px; --side-w: 260px; }
+
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
+
+.site-header {
+  position: sticky; top: 0; z-index: 50;
+  height: var(--header-h);
+  display: flex; align-items: center; gap: 14px;
+  padding: 0 20px;
+}
+
+.layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: var(--side-w) minmax(0, 1fr);
+}
+
+.sidebar {
+  position: sticky; top: var(--header-h);
+  height: calc(100vh - var(--header-h));
+  overflow: auto;
+}
+
+#app { padding: 32px; max-width: 860px; }</code></pre></div>
+  <div class="callout warn"><b class="t">minmax(0, 1fr) kyun?</b><p>Agar sirf <code>1fr</code> likhein aur andar lamba code ya table ho, to column phail kar poori screen se bahar nikal jata hai. <code>minmax(0, 1fr)</code> use ko sikurne deta hai.</p></div>
+
+  <h2 id="sh-responsive">Mobile par sidebar</h2>
+  <p>Chhoti screen par sidebar chhupa dein aur ☰ button se ek drawer ki tarah kholen.</p>
+  <div class="code"><div class="cap"><span>css/layout.css</span><button class="copy">Copy</button></div><pre><code>#menuBtn { display: none; }
+
+@media (max-width: 900px) {
+  #menuBtn { display: inline-flex; }
+  .layout  { grid-template-columns: minmax(0, 1fr); }
+  .sidebar {
+    position: fixed; left: 0; top: var(--header-h);
+    width: 280px; max-width: 86vw;
+    transform: translateX(-102%);
+    transition: transform .25s;
+    background: #fff; z-index: 45;
+  }
+  body.menu-open .sidebar { transform: none; }
+}</code></pre></div>
+  <div class="code"><div class="cap"><span>js/ui.js</span><button class="copy">Copy</button></div><pre><code>export function initMenu() {
+  const btn = document.querySelector("#menuBtn");
+  btn.addEventListener("click", () =&gt; {
+    const open = document.body.classList.toggle("menu-open");
+    btn.setAttribute("aria-expanded", open);
+  });
+  // Link dabane par menu band
+  document.querySelector("#sidebar").addEventListener("click", e =&gt; {
+    if (e.target.closest("a")) document.body.classList.remove("menu-open");
+  });
+}</code></pre></div>
+
+  <h2 id="sh-a11y">Accessibility (sab ke liye)</h2>
+  <ul>
+    <li><b>Skip link:</b> Keyboard user pehle hi Tab par seedha content par ja sakta hai.</li>
+    <li><b>aria-current="page":</b> Screen reader ko batata hai ke kaun sa link abhi khula hai.</li>
+    <li><b>aria-expanded:</b> Menu button ki halat (khula / band).</li>
+    <li><b>Focus:</b> Page badalne ke baad focus <code>main</code> par bhejein, warna keyboard user purane link par atka rehta hai.</li>
+    <li><b>Rang ka contrast:</b> Text aur background mein kam az kam 4.5:1.</li>
+  </ul>
+
+  <h2 id="sh-checklist">Shell ki checklist</h2>
+  <ul>
+    <li>Header scroll par upar chipka rehta hai?</li>
+    <li>Sidebar apni alag scroll karti hai?</li>
+    <li>Mobile par ☰ se drawer khulta hai?</li>
+    <li>Lamba content aane par bhi layout nahi tootta?</li>
+    <li>Tab dabane par har cheez tak keyboard se pohanch sakte hain?</li>
+  </ul>
+</section>
+
+<!-- ======================= PAGE 6: STYLING ======================= -->
+<section class="page" id="page-styling" data-title="CSS Design System">
+  <div class="crumbs"><a href="#home">Home</a> / CSS Design System</div>
+  <h1>CSS Design System</h1>
+  <p class="lead">Ek acchi shell ke liye rang, spacing aur fonts ke chand fix usool chahiye. CSS variables se aap poori site ka look ek jagah se control kar sakte hain.</p>
+
+  <h2 id="d-vars">CSS variables (design tokens)</h2>
+  <p>Rang, radius aur spacing ko variable mein rakhein. Phir poori CSS mein sirf <code>var(--naam)</code> likhein.</p>
+  <div class="code"><div class="cap"><span>css/base.css</span><button class="copy">Copy</button></div><pre><code>:root {
+  /* Colors */
+  --bg: #f6f7fb;
+  --panel: #ffffff;
+  --ink: #1b1f2a;
+  --muted: #5b6475;
+  --line: #e2e6ef;
+  --accent: #4f46e5;
+
+  /* Spacing scale */
+  --s1: 4px;  --s2: 8px;  --s3: 12px;
+  --s4: 16px; --s5: 24px; --s6: 32px;
+
+  /* Shape */
+  --radius: 14px;
+  --shadow: 0 8px 24px rgba(15, 23, 42, .08);
+}</code></pre></div>
+
+  <h2 id="d-dark">Dark mode</h2>
+  <p>Dark mode ke liye sirf variables ki nayi qeemat dein. Baqi CSS ko haath lagane ki zarurat nahi.</p>
+  <div class="code"><div class="cap"><span>css/base.css</span><button class="copy">Copy</button></div><pre><code>[data-theme="dark"] {
+  --bg: #0b1020;
+  --panel: #121a30;
+  --ink: #e7ecf6;
+  --muted: #9aa6bd;
+  --line: #232d49;
+  --accent: #8b8cff;
+}</code></pre></div>
+  <div class="code"><div class="cap"><span>js/ui.js</span><button class="copy">Copy</button></div><pre><code>export function initTheme() {
+  const root = document.documentElement;
+  let saved = null;
+  try { saved = localStorage.getItem("theme"); } catch {}
+  const dark = saved ? saved === "dark"
+                     : matchMedia("(prefers-color-scheme: dark)").matches;
+  root.dataset.theme = dark ? "dark" : "light";
+
+  document.querySelector("#themeBtn").addEventListener("click", () =&gt; {
+    const next = root.dataset.theme === "dark" ? "light" : "dark";
+    root.dataset.theme = next;
+    try { localStorage.setItem("theme", next); } catch {}
+  });
+}</code></pre></div>
+  <div class="callout tip"><b class="t">Aazmayein</b><p>Upar header mein “Dark” button dabayein. Poori site ka look ek hi variable-set badalne se badal jata hai.</p></div>
+
+  <h2 id="d-type">Typography</h2>
+  <ul>
+    <li><b>Body text:</b> 16px se 18px, line-height 1.6 se 1.8.</li>
+    <li><b>Heading:</b> <code>clamp()</code> se, taake screen ke hisab se khud bare / chhote hon.</li>
+    <li><b>Line ki lambai:</b> 60 se 80 harf; is se zyada ho to parhna thakata hai (<code>max-width: 860px</code>).</li>
+    <li><b>Font stack:</b> <code>system-ui</code> sab se tez, kyunke kuch download nahi karna parta.</li>
+  </ul>
+  <div class="code"><div class="cap"><span>css/base.css</span><button class="copy">Copy</button></div><pre><code>body {
+  font: 16px/1.75 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+h1 { font-size: clamp(30px, 4.4vw, 44px); line-height: 1.12; }
+h2 { font-size: 26px; margin: 2em 0 .5em; }
+p  { margin: .8em 0; }</code></pre></div>
+
+  <h2 id="d-comp">Components</h2>
+  <p>Baar baar aane wali cheezon ke liye ek class banayein: button, card, callout. Har component ek chhoti class hai jo variables use karti hai.</p>
+  <div class="code"><div class="cap"><span>css/components.css</span><button class="copy">Copy</button></div><pre><code>.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 11px 18px; border-radius: 11px; border: 0;
+  background: var(--accent); color: #fff; font-weight: 700; cursor: pointer;
+}
+.btn:hover { filter: brightness(1.1); }
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--s4);
+  box-shadow: var(--shadow);
+}</code></pre></div>
+
+  <h2 id="d-responsive">Responsive breakpoints</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Naam</th><th>Chaurai</th><th>Shell mein kya badalta hai</th></tr></thead>
+    <tbody>
+      <tr><td>Phone</td><td>&lt; 600px</td><td>Sidebar drawer, ek column, bare buttons</td></tr>
+      <tr><td>Tablet</td><td>600 – 1000px</td><td>Sidebar drawer, content khula</td></tr>
+      <tr><td>Laptop</td><td>1000 – 1180px</td><td>Sidebar + content</td></tr>
+      <tr><td>Desktop</td><td>&gt; 1180px</td><td>Sidebar + content + “Is page par” TOC</td></tr>
+    </tbody>
+  </table></div>
+  <p>Hamesha <b>mobile pehle</b> sochen: pehle chhoti screen ka CSS likhein, phir <code>min-width</code> ya <code>max-width</code> se barhayein.</p>
+
+  <h2 id="d-print">Print aur reduced-motion</h2>
+  <div class="code"><div class="cap"><span>css/base.css</span><button class="copy">Copy</button></div><pre><code>@media print {
+  .site-header, .sidebar, .site-footer { display: none; }
+  #app { max-width: none; padding: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}</code></pre></div>
+  <p>Jin logon ko animation se chakkar aate hain unke liye <code>prefers-reduced-motion</code> ka khayal rakhna acchi aadat hai.</p>
+</section>
+
+<!-- ======================= PAGE 7: ROUTING ======================= -->
+<section class="page" id="page-routing" data-title="Routing Basics">
+  <div class="crumbs"><a href="#home">Home</a> / Routing Basics</div>
+  <h1>Routing Basics</h1>
+  <p class="lead">Routing ka matlab hai: URL badle to page badle, aur bina poora page reload kiye. Is page par hum hash se routing ki buniyad aur ek chalta hua mini demo dekhenge.</p>
+
+  <h2 id="r-hash">URL ka hash hissa</h2>
+  <p>URL mein <code>#</code> ke baad wala hissa “fragment” kehlata hai. Browser is hissay ko server ko <b>nahi bhejta</b>, aur jab ye badalta hai to page reload bhi nahi hota. Bas ek event chalta hai: <code>hashchange</code>.</p>
+  <div class="code"><div class="cap"><span>console</span><button class="copy">Copy</button></div><pre><code>console.log(location.hash);   // "#setup"
+
+location.hash = "about";      // URL ban gaya  ...#about
+window.addEventListener("hashchange", () =&gt; {
+  console.log("Naya route:", location.hash.slice(1));
+});</code></pre></div>
+
+  <h2 id="r-table">Route table</h2>
+  <p>Route table ek object hai jo batata hai ke kaun sa URL kis page se judta hai. Naya page jorna ho to sirf ek line add karni hoti hai.</p>
+  <div class="code"><div class="cap"><span>routes.js</span><button class="copy">Copy</button></div><pre><code>const routes = {
+  home:    { title: "Home",    render: () =&gt; "&lt;h1&gt;Home&lt;/h1&gt;" },
+  about:   { title: "About",   render: () =&gt; "&lt;h1&gt;About&lt;/h1&gt;" },
+  contact: { title: "Contact", render: () =&gt; "&lt;h1&gt;Contact&lt;/h1&gt;" }
+};</code></pre></div>
+
+  <h2 id="r-steps">Router ke 6 kaam</h2>
+  <ol class="steps">
+    <li><b>Hash parho</b><code>location.hash</code> se <code>#</code> hata kar naam nikalo.</li>
+    <li><b>Route dhoondo</b>Table mein is naam ko talash karo.</li>
+    <li><b>Na mile to fallback</b>Khali hash par <code>home</code>, ghalat naam par 404.</li>
+    <li><b>Outlet badlo</b>Purana content hata kar naya daalo.</li>
+    <li><b>Shell update karo</b>Active link, <code>document.title</code>, breadcrumb.</li>
+    <li><b>Scroll aur focus</b>Page ke upar wapas jao, focus <code>main</code> par.</li>
+  </ol>
+
+  <h2 id="r-demo">Live mini demo</h2>
+  <p>Ye demo asli hash nahi badalta (taake is guide ka apna URL na bigre) lekin bilkul wahi logic chalata hai jo asli router chalata hai. Koi tab dabayein aur neeche log dekhein.</p>
+  <div class="demo" id="miniRouter">
+    <div class="tabs" role="group" aria-label="Demo routes">
+      <button data-r="home" aria-pressed="true">#home</button>
+      <button data-r="about" aria-pressed="false">#about</button>
+      <button data-r="contact" aria-pressed="false">#contact</button>
+      <button data-r="xyz" aria-pressed="false">#xyz (ghalat)</button>
+    </div>
+    <div class="urlbar" id="miniUrl">https://mera-app.com/#home</div>
+    <div class="view" id="miniView"></div>
+    <div class="log" id="miniLog" aria-live="polite"></div>
+  </div>
+
+  <h2 id="r-active">Active link</h2>
+  <p>Menu mein jo link abhi khula page dikhata hai usay alag nazar aana chahiye. Iske liye har route par saare links se <code>aria-current</code> hata kar sirf match karne wale par lagayein.</p>
+  <div class="code"><div class="cap"><span>js</span><button class="copy">Copy</button></div><pre><code>function setActive(name) {
+  document.querySelectorAll("nav a").forEach(a =&gt; {
+    const on = a.getAttribute("href") === "#" + name;
+    if (on) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  });
+}</code></pre></div>
+  <div class="code"><div class="cap"><span>css</span><button class="copy">Copy</button></div><pre><code>nav a[aria-current="page"] {
+  background: var(--accent);
+  color: #fff;
+}</code></pre></div>
+  <p>Yahan CSS ke liye alag class (<code>.active</code>) ki zarurat nahi; <code>aria-current</code> screen reader aur styling dono ka kaam kar deta hai.</p>
+
+  <h2 id="r-404">404 — Page nahi mila</h2>
+  <p>Agar koi <code>#kuch-bhi</code> likh de to khali screen dikhana bura tajurba hai. Hamesha ek 404 view rakhein jis mein wapas jane ka link ho. Is guide mein bhi koi ghalat hash likh kar dekh sakte hain, maslan <a href="#yeh-page-nahi-hai">ye link</a>.</p>
+
+  <h2 id="r-rules">Hash ke naam ke usool</h2>
+  <ul>
+    <li>Sirf English harf, hindse aur dash: <code>#contact-us</code>.</li>
+    <li>Chhote harf; router mein <code>toLowerCase()</code> kar lein.</li>
+    <li>Kuch hash host app ke liye reserved ho sakte hain, jaise <code>#settings</code> ya <code>#downloads</code>. Aise naam avoid karein.</li>
+    <li>Password, token ya private cheezein kabhi hash mein na rakhein; wo history aur copy kiye hue link mein nazar aati hain.</li>
+  </ul>
+  <div class="callout"><b class="t">Nested hash</b><p>Aam tor par log <code>#/user/12</code> likhte hain. Kuch jagah (jaise sandbox mein chalne wale pages) sirf saada <code>#naam</code> theek se pass hota hai. Is liye is guide mein <code>#user-12</code> jaisa saada tareeqa rakha gaya hai; page 8 mein dono dikhaye hain.</p></div>
+</section>
+
+<!-- ======================= PAGE 8: ROUTER CODE ======================= -->
+<section class="page" id="page-router-code" data-title="Router ka Code">
+  <div class="crumbs"><a href="#home">Home</a> / Router ka Code</div>
+  <h1>Router ka poora Code</h1>
+  <p class="lead">Ab hum ek asli, kaam karne wala router likhenge: views ko fetch karna, 404, params, title, focus aur scroll — sab kuch 80 lines ke andar.</p>
+
+  <h2 id="rc-basic">Version 1: sab se saada router</h2>
+  <div class="code"><div class="cap"><span>js/router.js</span><button class="copy">Copy</button></div><pre><code>export function startRouter({ routes, fallback = "home", outlet }) {
+  const root = document.querySelector(outlet);
+
+  function current() {
+    return location.hash.slice(1).toLowerCase() || fallback;
+  }
+
+  function render() {
+    const name  = current();
+    const route = routes[name];
+
+    if (!route) {
+      root.innerHTML = '&lt;h1&gt;404&lt;/h1&gt;&lt;p&gt;Page nahi mila.&lt;/p&gt;&lt;a href="#' + fallback + '"&gt;Home&lt;/a&gt;';
+      document.title = "404";
+      return;
+    }
+    root.innerHTML = route.render();
+    document.title = route.title + " — Mera App";
+    highlight(name);
+    window.scrollTo(0, 0);
+    root.focus();
+  }
+
+  function highlight(name) {
+    document.querySelectorAll("nav a").forEach(a =&gt; {
+      const on = a.getAttribute("href") === "#" + name;
+      a.toggleAttribute("aria-current", on);
+      if (on) a.setAttribute("aria-current", "page");
+    });
+  }
+
+  window.addEventListener("hashchange", render);
+  render();   // pehli dafa load par bhi chalao
+}</code></pre></div>
+  <p>Zara ghaur karein: router ko <b>kabhi pata nahi hota</b> ke aap kya dikhana chahte hain; wo sirf route table se poochta hai. Isi liye naya page jorna aasan hai.</p>
+
+  <h2 id="rc-views">Version 2: views alag HTML files se</h2>
+  <p>Ab render ki jagah har page ki alag HTML file hogi, jise router <code>fetch()</code> se mangwata hai. Is se <code>index.html</code> chhoti rehti hai aur har page ko alag edit kiya ja sakta hai.</p>
+  <div class="code"><div class="cap"><span>js/router.js</span><button class="copy">Copy</button></div><pre><code>const cache = new Map();
+
+async function loadView(url) {
+  if (cache.has(url)) return cache.get(url);
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("View nahi mila: " + url);
+  const html = await res.text();
+  cache.set(url, html);
+  return html;
+}
+
+async function render() {
+  const name  = current();
+  const route = routes[name];
+  if (!route) return show404();
+
+  root.setAttribute("aria-busy", "true");
+  try {
+    root.innerHTML = await loadView(route.view);
+  } catch (err) {
+    root.innerHTML = "&lt;p&gt;Load karne mein masla aaya.&lt;/p&gt;";
+    console.error(err);
+  } finally {
+    root.removeAttribute("aria-busy");
+  }
+  document.title = route.title + " — Mera App";
+  highlight(name);
+  window.scrollTo(0, 0);
+  root.focus();
+}</code></pre></div>
+  <div class="callout warn"><b class="t">Dhyan dein</b><p><code>fetch()</code> sirf server par chalta hai. Agar <code>file://</code> se khola to CORS error aayega. Page 3 ka server setup yahan kaam aata hai.</p></div>
+
+  <h2 id="rc-race">Race condition se bachna</h2>
+  <p>Agar user jaldi jaldi 2 links dabaye, to pehla fetch baad mein khatam ho kar dusre page ko overwrite kar sakta hai. Hal: har render ko ek number dein aur sirf aakhri ko dikhayein.</p>
+  <div class="code"><div class="cap"><span>js/router.js</span><button class="copy">Copy</button></div><pre><code>let token = 0;
+
+async function render() {
+  const my = ++token;
+  const html = await loadView(route.view);
+  if (my !== token) return;      // koi naya request aa chuka hai, ye purana hai
+  root.innerHTML = html;
+}</code></pre></div>
+
+  <h2 id="rc-params">Params — jaise user ki ID</h2>
+  <p>Aksar ek hi page template ko alag data ke saath dikhana hota hai, maslan ek product ya ek user. Iske 2 tareeqe hain:</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Tareeqa</th><th>URL</th><th>Kab use karein</th></tr></thead>
+    <tbody>
+      <tr><td>Slash wala</td><td><code>#/user/12</code></td><td>Aam web server par, sab se mashhoor shakal</td></tr>
+      <tr><td>Dash wala</td><td><code>#user-12</code></td><td>Jab sirf saada <code>#naam</code> allowed ho</td></tr>
+    </tbody>
+  </table></div>
+  <h3 id="rc-params-slash">Slash wala</h3>
+  <div class="code"><div class="cap"><span>js</span><button class="copy">Copy</button></div><pre><code>const routes = [
+  { path: "/",          view: "home" },
+  { path: "/user/:id",  view: "user" },
+  { path: "/blog/:slug", view: "post" }
+];
+
+function match(hash) {
+  const parts = hash.split("/").filter(Boolean);
+  for (const r of routes) {
+    const rp = r.path.split("/").filter(Boolean);
+    if (rp.length !== parts.length) continue;
+    const params = {};
+    const ok = rp.every((seg, i) =&gt; {
+      if (seg.startsWith(":")) { params[seg.slice(1)] = decodeURIComponent(parts[i]); return true; }
+      return seg === parts[i];
+    });
+    if (ok) return { route: r, params };
+  }
+  return null;
+}</code></pre></div>
+  <h3 id="rc-params-dash">Dash wala</h3>
+  <div class="code"><div class="cap"><span>js</span><button class="copy">Copy</button></div><pre><code>function parse() {
+  const raw = location.hash.slice(1).toLowerCase() || "home";
+  const m = raw.match(/^([a-z]+)-(\d+)$/);   // user-12  →  ["user-12","user","12"]
+  return m ? { name: m[1], id: m[2] } : { name: raw, id: null };
+}</code></pre></div>
+
+  <h2 id="rc-hooks">Hooks: pehle aur baad mein kuch chalana</h2>
+  <p>Kabhi kabhi page badalne se pehle kuch check karna hota hai (maslan login) ya baad mein kuch karna hota hai (analytics). Ye chhote “guard” aur “after” functions se ho jata hai.</p>
+  <div class="code"><div class="cap"><span>js</span><button class="copy">Copy</button></div><pre><code>const guards = [];
+const afters = [];
+
+export const beforeEach = fn =&gt; guards.push(fn);
+export const afterEach  = fn =&gt; afters.push(fn);
+
+async function render() {
+  const name = current();
+  for (const g of guards) {
+    const redirect = await g(name);
+    if (redirect) { location.hash = redirect; return; }
+  }
+  // ... view dikhao ...
+  afters.forEach(fn =&gt; fn(name));
+}
+
+// Istemal
+beforeEach(name =&gt; (name === "admin" &amp;&amp; !loggedIn) ? "login" : null);</code></pre></div>
+
+  <h2 id="rc-history">History API (pushState) wala tareeqa</h2>
+  <p>Agar aap saaf URL chahte hain, jaise <code>/about</code>, to <code>history.pushState</code> use hota hai. Is mein link ke click ko khud rokna parta hai.</p>
+  <div class="code"><div class="cap"><span>js</span><button class="copy">Copy</button></div><pre><code>document.addEventListener("click", e =&gt; {
+  const a = e.target.closest("a[data-link]");
+  if (!a) return;
+  e.preventDefault();
+  history.pushState({}, "", a.getAttribute("href"));
+  render();
+});
+
+window.addEventListener("popstate", render);   // back / forward button
+
+const current = () =&gt; location.pathname.replace(/^\/|\/$/g, "") || "home";</code></pre></div>
+  <div class="callout warn"><b class="t">Server ka kaam</b><p>History routing mein agar user seedha <code>/about</code> kholay to server ko <code>index.html</code> wapas karni hogi. Netlify mein <code>_redirects</code> file (<code>/* /index.html 200</code>) ya GitHub Pages par <code>404.html</code> ka trick use hota hai. Hash routing mein ye jhanjhat hi nahi.</p></div>
+
+  <h2 id="rc-done">Pura app.js</h2>
+  <div class="code"><div class="cap"><span>js/app.js</span><button class="copy">Copy</button></div><pre><code>import { routes, fallback } from "./routes.js";
+import { startRouter }      from "./router.js";
+import { initMenu, initTheme } from "./ui.js";
+
+initTheme();
+initMenu();
+startRouter({ routes, fallback, outlet: "#app" });</code></pre></div>
+  <p>Bas! Shell, router aur ui — teeno alag alag files mein, har ek ka apna saaf kaam.</p>
+</section>
+
+<!-- ======================= PAGE 9: PRACTICE ======================= -->
+<section class="page" id="page-practice" data-title="Practice Projects">
+  <div class="crumbs"><a href="#home">Home</a> / Practice Projects</div>
+  <h1>Practice Projects</h1>
+  <p class="lead">Parhne se kuch nahi aata, banane se aata hai. Neeche 5 projects hain, asaan se mushkil. Har project mein pichle project ka code kaam aata hai.</p>
+
+  <h2 id="p-1">Project 1: Personal Portfolio (asaan)</h2>
+  <p><span class="badge">Waqt: 1–2 ghante</span><span class="badge">Pages: 4</span></p>
+  <p>Ek portfolio jis mein Home, About, Projects aur Contact pages hon.</p>
+  <ol class="steps">
+    <li><b>Shell banayein</b>Header mein naam, sidebar ya top nav mein 4 link, neeche footer.</li>
+    <li><b>Route table</b>4 routes aur <code>home</code> default.</li>
+    <li><b>Views likhein</b>Har page mein kam az kam ek heading aur 2 paragraph.</li>
+    <li><b>Active link</b>Jo page khula ho uska link alag nazar aaye.</li>
+    <li><b>404</b>Ghalat hash par “Page nahi mila” aur wapsi ka link.</li>
+  </ol>
+
+  <h2 id="p-2">Project 2: Documentation Site (darmiyana)</h2>
+  <p><span class="badge">Waqt: 3–4 ghante</span><span class="badge">Pages: 8+</span></p>
+  <p>Bilkul is guide jaisi site. Kisi bhi topic par (Python, Excel, Cooking…) 8 pages likhein.</p>
+  <ul>
+    <li>Sidebar mein groups (jaise “Shuruaat”, “Aage”)</li>
+    <li>Sidebar mein search box jo links ko filter kare</li>
+    <li>Har page par “Is page par” (table of contents) jo <code>h2</code> se khud ban jaye</li>
+    <li>Pichla / agla page ke buttons</li>
+    <li>Dark mode aur mobile menu</li>
+  </ul>
+  <div class="callout tip"><b class="t">TOC banane ka asaan code</b><p>Active page ke har <code>h2</code> ko <code>querySelectorAll</code> se lein, har ek ko <code>id</code> dein, aur ek list banayein jisme <code>&lt;a href="#id"&gt;</code> ho. Dhyan rahe ke yahan hash routing ke saath section ids ka takrao ho sakta hai; is guide mein is liye TOC links <code>scrollIntoView</code> se chalte hain.</p></div>
+
+  <h2 id="p-3">Project 3: To-Do App ke 3 views (darmiyana)</h2>
+  <p><span class="badge">Waqt: 3 ghante</span><span class="badge">Routes: All / Active / Done</span></p>
+  <p>Ek hi to-do list ko 3 routes se filter karein: <code>#all</code>, <code>#active</code>, <code>#done</code>. Data <code>localStorage</code> mein rakhein (try/catch ke saath).</p>
+  <div class="code"><div class="cap"><span>js</span><button class="copy">Copy</button></div><pre><code>const todos = [
+  { id: 1, text: "Setup karna", done: true },
+  { id: 2, text: "Shell banana", done: false }
+];
+
+const filters = {
+  all:    () =&gt; true,
+  active: t =&gt; !t.done,
+  done:   t =&gt; t.done
+};
+
+function render() {
+  const name = location.hash.slice(1) || "all";
+  const list = todos.filter(filters[name] || filters.all);
+  app.innerHTML = "&lt;ul&gt;" + list.map(t =&gt; "&lt;li&gt;" + t.text + "&lt;/li&gt;").join("") + "&lt;/ul&gt;";
+}</code></pre></div>
+  <div class="callout warn"><b class="t">Security</b><p>Agar user ka likha hua text <code>innerHTML</code> mein daalein to pehle usay escape karein, ya <code>textContent</code> use karein, warna koi bhi <code>&lt;script&gt;</code> chala sakta hai.</p></div>
+
+  <h2 id="p-4">Project 4: Product Catalog (mushkil)</h2>
+  <p><span class="badge">Waqt: 5–6 ghante</span><span class="badge">Params</span></p>
+  <p>Ek list page (<code>#products</code>) aur ek detail page (<code>#product-3</code>). Data ek JSON file se <code>fetch()</code> karein.</p>
+  <ul>
+    <li><code>data/products.json</code> mein 12 products</li>
+    <li>List page par card grid, har card detail par jaye</li>
+    <li>Detail page par ID se product dhoondna, na mile to 404</li>
+    <li>“Cart mein daalo” button aur header mein cart ka count</li>
+  </ul>
+
+  <h2 id="p-5">Project 5: Mini Dashboard (mushkil)</h2>
+  <p><span class="badge">Waqt: 6+ ghante</span><span class="badge">Guard + Hooks</span></p>
+  <p>Ek login screen aur 3 protected pages. Bina login ke dashboard kholne par login par wapas bhejein (<code>beforeEach</code> guard, page 8).</p>
+  <ul>
+    <li>Login ki halat <code>sessionStorage</code> mein</li>
+    <li>Logout par saare protected routes band</li>
+    <li>Page badalte waqt chhota loading indicator (<code>aria-busy</code>)</li>
+    <li>Scroll position har page ki alag yaad rakhna (bonus)</li>
+  </ul>
+
+  <h2 id="p-ideas">Aur khayalat</h2>
+  <div class="cards">
+    <div class="card"><span class="k">IDEA</span><h3>Recipe Book</h3><p>Categories ke routes aur har recipe ka detail page.</p></div>
+    <div class="card"><span class="k">IDEA</span><h3>Quiz App</h3><p>Har sawal ek route: #q-1, #q-2, aakhir mein #result.</p></div>
+    <div class="card"><span class="k">IDEA</span><h3>Notes App</h3><p>Sidebar mein notes ki list, outlet mein editor.</p></div>
+    <div class="card"><span class="k">IDEA</span><h3>Weather Dashboard</h3><p>Shehron ke tabs aur har shehar ka alag view.</p></div>
+  </div>
+
+  <h2 id="p-review">Apna kaam jaanchne ke 8 sawal</h2>
+  <ol>
+    <li>Kya naya page jorne ke liye sirf ek route aur ek view add karna kaafi hai?</li>
+    <li>Kya back button theek kaam karta hai?</li>
+    <li>Kya page refresh karne par wahi page wapas aata hai?</li>
+    <li>Kya ghalat URL par 404 nazar aata hai?</li>
+    <li>Kya mobile par menu theek khulta aur band hota hai?</li>
+    <li>Kya sirf keyboard se poori site chal sakti hai?</li>
+    <li>Kya DevTools Console bilkul saaf hai?</li>
+    <li>Kya har page ka <code>document.title</code> alag hai?</li>
+  </ol>
+</section>
+
+<!-- ======================= PAGE 10: FAQ ======================= -->
+<section class="page" id="page-faq" data-title="FAQ, Deploy, Checklist">
+  <div class="crumbs"><a href="#home">Home</a> / FAQ, Deploy, Checklist</div>
+  <h1>FAQ, Deploy aur Checklist</h1>
+  <p class="lead">Aakhri page: aam sawalon ke jawab, site ko online karne ke tareeqe, aam errors ki list aur ek final checklist jis se aap dekh sakte hain ke aap ka project tayyar hai ya nahi.</p>
+
+  <h2 id="q-faq">Aam sawal (FAQ)</h2>
+  <details class="faq"><summary>Kya mujhe React ya Vue seekhna zaruri hai?</summary><p>Nahi. Pehle ye buniyad samajh lein. React, Vue aur Angular bhi andar se yahi karte hain: shell, router aur view. Jab aap ye samajh jayenge to frameworks seekhna kaafi asaan hoga.</p></details>
+  <details class="faq"><summary>Page refresh karne par home par kyun chala jata hai?</summary><p>Aap ne shayad router mein hash ko parhne ki jagah koi variable use kiya hai jo reload par khatam ho jata hai. Hamesha <code>location.hash</code> se parhein aur load par bhi <code>render()</code> chalayein.</p></details>
+  <details class="faq"><summary>Back button kaam nahi kar raha.</summary><p>Hash routing mein ye khud kaam karta hai. Agar nahi kar raha to shayad aap <code>location.replace()</code> use kar rahe hain, jo history mein entry nahi daalta. <code>location.hash = "..."</code> use karein.</p></details>
+  <details class="faq"><summary>Kya SEO par asar parta hai?</summary><p>Hash routing mein search engines aksar ek hi page samajhte hain. Agar SEO bohat zaruri ho to alag HTML pages (MPA) ya server-side rendering behtar hai. Dashboard, tools aur docs jaise projects ke liye ye masla nahi.</p></details>
+  <details class="faq"><summary>Link par click karne se pehle scroll upar kyun nahi jata?</summary><p>Browser hash badalne par aam tor par us <code>id</code> tak scroll karta hai. Router mein <code>window.scrollTo(0, 0)</code> aur focus <code>main</code> par bhejein.</p></details>
+  <details class="faq"><summary>Ek hi file mein 10 pages rakhna theek hai?</summary><p>Chhote sites aur demo ke liye bilkul. Lekin jab har page lamba ho jaye to <code>views/</code> folder mein alag alag files behtar hain, aur router unhein <code>fetch()</code> se laye.</p></details>
+  <details class="faq"><summary>Naya page kaise jorun?</summary><p>3 qadam: (1) sidebar mein link, (2) route table mein entry, (3) us page ka HTML. Bas.</p></details>
+  <details class="faq"><summary>Animation page badalne par kaise lagayein?</summary><p>Naya content aane par outlet par ek class lagayein jis mein <code>@keyframes</code> ho (jaise is guide mein <code>fade</code>). <code>prefers-reduced-motion</code> ka khayal zarur rakhein.</p></details>
+
+  <h2 id="q-errors">Aam errors aur unka hal</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Error / Alaamat</th><th>Wajah</th><th>Hal</th></tr></thead>
+    <tbody>
+      <tr><td><code>Cannot read properties of null</code></td><td>Script <code>head</code> mein hai aur element abhi bana nahi</td><td><code>defer</code> lagayein ya script ko <code>body</code> ke aakhir mein rakhein</td></tr>
+      <tr><td><code>Failed to fetch</code></td><td><code>file://</code> se khola</td><td>Local server chalayein</td></tr>
+      <tr><td><code>Unexpected token '&lt;'</code></td><td>JS ki jagah HTML (404 page) mil gaya</td><td>Script ka path check karein</td></tr>
+      <tr><td>Blank page, console saaf</td><td>Route ka naam match nahi hua</td><td><code>console.log(current())</code> se dekhein</td></tr>
+      <tr><td>Link click par page reload</td><td><code>href</code> mein <code>#</code> nahi hai</td><td><code>href="#about"</code> likhein</td></tr>
+      <tr><td>Style kuch pages par nahi lagti</td><td>Class ka naam galat ya selector bohat khaas</td><td>DevTools → Elements → Styles</td></tr>
+      <tr><td>Menu mobile par band nahi hota</td><td>Link click par <code>menu-open</code> class nahi hati</td><td>Sidebar par click listener lagayein</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 id="q-deploy">Site ko online karna</h2>
+  <p>Static site ko online karna free hai. 3 mashhoor raaste:</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Service</th><th>Kaise</th><th>Khaas baat</th></tr></thead>
+    <tbody>
+      <tr><td><b>GitHub Pages</b></td><td>Repo banayein → Settings → Pages → branch <code>main</code></td><td>Free, <code>username.github.io/repo</code></td></tr>
+      <tr><td><b>Netlify</b></td><td>Folder ko drag &amp; drop</td><td>Sab se asaan, free HTTPS</td></tr>
+      <tr><td><b>Cloudflare Pages</b></td><td>Git repo jorein</td><td>Tez, bohat si locations</td></tr>
+    </tbody>
+  </table></div>
+  <h3 id="q-gh">GitHub Pages ke qadam</h3>
+  <div class="code"><div class="cap"><span>terminal</span><button class="copy">Copy</button></div><pre><code>git init
+git add .
+git commit -m "Pehla release"
+git branch -M main
+git remote add origin https://github.com/APKA-NAAM/shell-router.git
+git push -u origin main
+# phir GitHub par: Settings → Pages → Deploy from branch → main / root</code></pre></div>
+  <div class="callout tip"><b class="t">Relative paths</b><p>GitHub Pages par site <code>/repo-naam/</code> ke andar chalti hai. Is liye <code>/css/style.css</code> ki jagah <code>css/style.css</code> (bina shuruaati slash) likhein, warna files nahi milti.</p></div>
+
+  <h2 id="q-perf">Tez rakhne ke chand tareeqe</h2>
+  <ul>
+    <li>Images ko <code>loading="lazy"</code> dein aur WebP / JPEG mein rakhein.</li>
+    <li>CSS aur JS ko minify karein (production se pehle).</li>
+    <li>Views ko cache karein (<code>Map</code>, jaisa page 8 mein dikhaya).</li>
+    <li>Bare libraries se bachein; shell ko sirf vanilla JS se chalayein.</li>
+    <li>Lighthouse (DevTools → Lighthouse) chalayein aur score dekhein.</li>
+  </ul>
+
+  <h2 id="q-checklist">Final checklist</h2>
+  <p>Neeche har cheez par tick lagayein. Aap ki tick browser mein yaad rakhi jayegi (agar browser ijazat de).</p>
+  <div id="checklist"></div>
+  <div class="meter" aria-hidden="true"><i id="meterFill"></i></div>
+  <p id="meterText" style="color:var(--muted);font-size:14px;margin-top:0"></p>
+
+  <h2 id="q-next">Aage kya?</h2>
+  <ul>
+    <li>Web Components seekhein taake shell ke hisse apne tags (<code>&lt;app-header&gt;</code>) ban jayein.</li>
+    <li>Templates aur <code>&lt;template&gt;</code> tag se views banayein.</li>
+    <li>View Transitions API se page badalne par khoobsurat animation.</li>
+    <li>Phir kisi framework (React, Vue, Svelte) ka router seekhein; ab wo aap ko jaana pehchana lagega.</li>
+  </ul>
+  <div class="callout tip"><b class="t">Mubarak!</b><p>Aap ne Setup, Routing aur Static Shell ki poori buniyad seekh li. Ab Page 9 ka koi project chunein aur banana shuru kar dein.</p></div>
+</section>
+
+<!-- ======================= 404 VIEW ======================= -->
+<section class="page" id="page-404" data-title="Page nahi mila">
+  <div class="err404">
+    <div class="big">404</div>
+    <h1>Ye page maujood nahi</h1>
+    <p class="lead">URL mein <code id="badHash"></code> likha hai, lekin is naam ka koi route nahi hai.</p>
+    <p><a class="btn" style="background:var(--accent);color:#fff" href="#home">← Home par wapas</a></p>
+  </div>
+</section>
+
+<!-- ======================= PAGER ======================= -->
+<style>
+/* ===== Black + purple/green shine theme ===== */
+body::before{background:radial-gradient(640px 420px at 8% 0%,rgba(168,85,247,.16),transparent),radial-gradient(700px 500px at 100% 30%,rgba(34,197,94,.12),transparent)}
+.logo{background:linear-gradient(135deg,#a855f7,#22c55e);box-shadow:0 0 18px rgba(168,85,247,.55)}
+.nav a[aria-current="page"]{background:linear-gradient(90deg,#7c3aed,#16a34a);color:#fff;box-shadow:0 0 22px rgba(168,85,247,.45)}
+.top-nav a[aria-current="page"]{box-shadow:0 0 14px rgba(168,85,247,.35)}
+.page h1{background:linear-gradient(110deg,var(--ink) 35%,var(--accent) 70%,var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.page h2::before{box-shadow:0 0 12px var(--accent)}
+.steps>li::before{background:linear-gradient(135deg,#a855f7,#22c55e)}
+.card:hover{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 10px 40px rgba(168,85,247,.28)}
+.stat:hover{box-shadow:0 0 30px rgba(34,197,94,.25);border-color:var(--accent-2)}
+.code{border-color:rgba(168,85,247,.35);box-shadow:0 0 24px rgba(168,85,247,.12)}
+.demo .tabs button[aria-pressed="true"]{background:linear-gradient(90deg,#7c3aed,#16a34a);border-color:transparent}
+.page .hero{background:#000;animation:none;border:1px solid rgba(168,85,247,.5);box-shadow:0 0 0 1px rgba(34,197,94,.18),0 0 60px rgba(168,85,247,.35),0 0 120px rgba(34,197,94,.18);padding:64px 40px}
+.page .hero::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(520px 300px at 88% 0%,rgba(168,85,247,.6),transparent 70%),radial-gradient(540px 320px at 2% 112%,rgba(34,197,94,.5),transparent 70%);animation:pulse 6s ease-in-out infinite alternate}
+@keyframes pulse{to{opacity:.6;transform:scale(1.06)}}
+.page .hero::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,255,255,.16),transparent);transform:skewX(-20deg);animation:sweep 5.5s ease-in-out infinite}
+@keyframes sweep{0%{left:-60%}60%,100%{left:135%}}
+.page .hero h1{background:linear-gradient(100deg,#fff 15%,#d8b4fe 52%,#4ade80);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none}
+.page .hero p{color:#d4d4d8}
+.page .hero .typed-line{color:#4ade80;text-shadow:0 0 18px rgba(74,222,128,.6)}
+.page .hero .badge{background:rgba(168,85,247,.22)!important;color:#e9d5ff!important;border:1px solid rgba(168,85,247,.5)}
+.page .hero .btn{background:#fff;color:#000;box-shadow:0 0 24px rgba(255,255,255,.25)}
+.page .hero .btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4);box-shadow:none}
+.orb{filter:blur(22px);opacity:.6;background:radial-gradient(circle,#a855f7,transparent 70%)}
+.orb.o2{background:radial-gradient(circle,#22c55e,transparent 70%)}
+.orb.o3{background:radial-gradient(circle,#fff,transparent 70%);opacity:.22}
+</style>
+<style>.pager-box{margin-top:10px}</style>
+<div class="pager-box" id="pagerBox"></div>
+
+  </main>
+  <aside class="toc" id="toc" aria-label="Is page par"><b>Is page par</b><div id="tocList"></div></aside>
+  </div>
+</div>
+
+<!-- ============ STATIC SHELL: FOOTER ============ -->
+<style>
+.site-footer{border-top:1px solid var(--line);background:var(--panel);padding:26px 24px;color:var(--muted);font-size:14px}
+.foot-in{max-width:1500px;margin:0 auto;display:flex;flex-wrap:wrap;gap:18px 40px;justify-content:space-between;align-items:center}
+.site-footer a{color:var(--muted);margin-right:14px}
+.site-footer a:hover{color:var(--accent)}
+</style>
+<footer class="site-footer">
+  <div class="foot-in">
+    <div>© 2026 Shell &amp; Router Guide — Sirf HTML, CSS aur JavaScript se bana hua.</div>
+    <div><a href="#home">Home</a><a href="#setup">Setup</a><a href="#shell">Shell</a><a href="#routing">Routing</a><a href="#faq">FAQ</a></div>
+  </div>
+</footer>
+
+<!-- ============ ROUTER + UI (SCRIPT) ============ -->
+<script>
+(function(){
+  "use strict";
+  var FALLBACK = "home";
+  var links = Array.prototype.slice.call(document.querySelectorAll("#nav a[data-page]"));
+  var order = links.map(function(a){ return a.dataset.page; });
+  var titles = {};
+  links.forEach(function(a){ titles[a.dataset.page] = a.textContent.replace(/^\d+/, "").trim(); });
+  var main = document.getElementById("main");
+  var lastName = null;
+
+  function currentName(){
+    var h = decodeURIComponent(location.hash.slice(1)).toLowerCase();
+    return h || FALLBACK;
+  }
+
+  /* ---------- Router: ek page dikhao ---------- */
+  function render(){
+    var name = currentName();
+    var known = order.indexOf(name) !== -1;
+    var pages = document.querySelectorAll(".page");
+    pages.forEach(function(p){ p.classList.remove("active"); });
+
+    var id = known ? "page-" + name : "page-404";
+    var el = document.getElementById(id);
+    el.classList.add("active");
+    if(!known) document.getElementById("badHash").textContent = "#" + name;
+
+    document.title = (known ? titles[name] : "404 — Page nahi mila") + " · Shell & Router Guide";
+    setActive(known ? name : null);
+    buildToc(el);
+    buildPager(known ? name : null);
+    document.body.classList.remove("menu-open");
+    document.getElementById("menuBtn").setAttribute("aria-expanded","false");
+
+    if(name !== lastName){ window.scrollTo(0,0); try{ main.focus({preventScroll:true}); }catch(e){} }
+    lastName = name;
+    updateProgress();
+  }
+
+  function setActive(name){
+    document.querySelectorAll("a[data-page]").forEach(function(a){
+      if(name && a.dataset.page === name) a.setAttribute("aria-current","page");
+      else a.removeAttribute("aria-current");
+    });
+  }
+
+  /* ---------- "Is page par" (TOC) ---------- */
+  function buildToc(page){
+    var box = document.getElementById("tocList");
+    box.innerHTML = "";
+    page.querySelectorAll("h2[id]").forEach(function(h){
+      var a = document.createElement("a");
+      a.href = "#" + currentName();
+      a.textContent = h.textContent;
+      a.addEventListener("click", function(e){
+        e.preventDefault();
+        h.scrollIntoView({behavior:"smooth", block:"start"});
+      });
+      box.appendChild(a);
+    });
+    document.getElementById("toc").style.visibility = box.children.length ? "visible" : "hidden";
+  }
+
+  /* ---------- Pichla / Agla ---------- */
+  function buildPager(name){
+    var box = document.getElementById("pagerBox");
+    if(!name){ box.innerHTML = ""; return; }
+    var i = order.indexOf(name);
+    var prev = order[i-1], next = order[i+1];
+    var html = '<div class="pager">';
+    html += prev ? '<a href="#'+prev+'"><small>← Pichla</small>'+titles[prev]+'</a>' : '<span class="empty"></span>';
+    html += next ? '<a class="next" href="#'+next+'"><small>Agla →</small>'+titles[next]+'</a>' : '<span class="empty"></span>';
+    box.innerHTML = html + "</div>";
+  }
+
+  window.addEventListener("hashchange", render);
+
+  /* ---------- Shell: menu, theme, search, keyboard ---------- */
+  var menuBtn = document.getElementById("menuBtn");
+  menuBtn.addEventListener("click", function(){
+    var open = document.body.classList.toggle("menu-open");
+    menuBtn.setAttribute("aria-expanded", open);
+  });
+  document.getElementById("scrim").addEventListener("click", function(){
+    document.body.classList.remove("menu-open");
+    menuBtn.setAttribute("aria-expanded","false");
+  });
+
+  var root = document.documentElement, themeLabel = document.getElementById("themeLabel");
+  function applyTheme(t){ root.setAttribute("data-theme", t); themeLabel.textContent = t === "dark" ? "Light" : "Dark"; }
+  var saved = null; try{ saved = localStorage.getItem("sr-theme2"); }catch(e){}
+  applyTheme(saved || "dark");
+  document.getElementById("themeBtn").addEventListener("click", function(){
+    var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    applyTheme(next); try{ localStorage.setItem("sr-theme2", next); }catch(e){}
+  });
+
+  var search = document.getElementById("navSearch");
+  search.addEventListener("input", function(){
+    var q = search.value.trim().toLowerCase();
+    links.forEach(function(a){ a.classList.toggle("hide", q && a.textContent.toLowerCase().indexOf(q) === -1); });
+  });
+
+  document.addEventListener("keydown", function(e){
+    var tag = (e.target.tagName || "").toLowerCase();
+    var typing = tag === "input" || tag === "textarea";
+    if(e.key === "/" && !typing){ e.preventDefault(); document.body.classList.add("menu-open"); search.focus(); return; }
+    if(e.key === "Escape"){ document.body.classList.remove("menu-open"); search.blur(); return; }
+    if(typing || e.ctrlKey || e.metaKey || e.altKey) return;
+    var i = order.indexOf(currentName());
+    if(i === -1) return;
+    if(e.key === "ArrowRight" && order[i+1]) location.hash = order[i+1];
+    if(e.key === "ArrowLeft"  && order[i-1]) location.hash = order[i-1];
+  });
+
+  /* ---------- Reading progress ---------- */
+  function updateProgress(){
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    document.getElementById("progress").style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + "%";
+  }
+  window.addEventListener("scroll", updateProgress, {passive:true});
+  window.addEventListener("resize", updateProgress);
+
+  /* ---------- Code copy buttons ---------- */
+  document.addEventListener("click", function(e){
+    var b = e.target.closest("button.copy");
+    if(!b) return;
+    var text = b.closest(".code").querySelector("pre").innerText;
+    var done = function(msg){ b.textContent = msg; setTimeout(function(){ b.textContent = "Copy"; }, 1400); };
+    try{
+      navigator.clipboard.writeText(text).then(function(){ done("Copied ✓"); }, function(){ fallbackCopy(text, done); });
+    }catch(err){ fallbackCopy(text, done); }
+  });
+  function fallbackCopy(text, done){
+    try{
+      var ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select(); var ok = document.execCommand("copy"); document.body.removeChild(ta);
+      done(ok ? "Copied ✓" : "Select karke copy karein");
+    }catch(e){ done("Select karke copy karein"); }
+  }
+
+  /* ---------- Page 7: mini router demo ---------- */
+  (function(){
+    var demo = document.getElementById("miniRouter"); if(!demo) return;
+    var views = {
+      home:    ["Home",    "Ye home view hai. Route table mein <code>home</code> mil gaya."],
+      about:   ["About",   "Ye about view hai. Outlet ka purana content hata kar naya daala gaya."],
+      contact: ["Contact", "Ye contact view hai. Title aur active link bhi badal gaye."]
+    };
+    var log = document.getElementById("miniLog"), view = document.getElementById("miniView"), url = document.getElementById("miniUrl");
+    function go(name){
+      url.textContent = "https://mera-app.com/#" + name;
+      demo.querySelectorAll("button[data-r]").forEach(function(b){ b.setAttribute("aria-pressed", String(b.dataset.r === name)); });
+      var line = "hashchange → '" + name + "' → ";
+      if(views[name]){ view.innerHTML = "<b>" + views[name][0] + "</b><br>" + views[name][1]; line += "route mila, render ✓"; }
+      else { view.innerHTML = "<b>404</b><br>Is naam ka koi route nahi. Fallback view dikhaya gaya."; line += "route NAHI mila → 404"; }
+      log.innerHTML = line + "<br>" + log.innerHTML;
+    }
+    demo.addEventListener("click", function(e){ var b = e.target.closest("button[data-r]"); if(b) go(b.dataset.r); });
+    go("home");
+  })();
+
+  /* ---------- Page 10: checklist ---------- */
+  (function(){
+    var items = [
+      "Local server par site chalti hai, file:// par nahi",
+      "index.html mein header, sidebar, main aur footer maujood hain",
+      "Naya page jorne ke liye sirf link, route aur view chahiye",
+      "Khali hash par home khulta hai",
+      "Ghalat hash par 404 dikhta hai",
+      "Active link alag nazar aata hai (aria-current)",
+      "Har page ka document.title alag hai",
+      "Back aur forward buttons theek kaam karte hain",
+      "Refresh karne par wahi page wapas aata hai",
+      "Mobile par sidebar drawer kaam karta hai",
+      "Dark mode aur light mode dono theek dikhte hain",
+      "Keyboard se poori site chalayi ja sakti hai",
+      "Console mein koi error nahi",
+      "Relative paths use hue hain (online karne ke liye)",
+      "Git mein kam az kam 3 commits hain"
+    ];
+    var box = document.getElementById("checklist"), fill = document.getElementById("meterFill"), txt = document.getElementById("meterText");
+    var state = {}; try{ state = JSON.parse(localStorage.getItem("sr-check") || "{}"); }catch(e){}
+    items.forEach(function(t, i){
+      var lab = document.createElement("label"); lab.className = "check";
+      var cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = !!state[i];
+      var sp = document.createElement("span"); sp.textContent = t;
+      cb.addEventListener("change", function(){ state[i] = cb.checked; try{ localStorage.setItem("sr-check", JSON.stringify(state)); }catch(e){} paint(); });
+      lab.appendChild(cb); lab.appendChild(sp); box.appendChild(lab);
+    });
+    function paint(){
+      var n = items.filter(function(_, i){ return state[i]; }).length;
+      fill.style.width = (n / items.length * 100) + "%";
+      txt.textContent = n + " / " + items.length + " mukammal" + (n === items.length ? " — shabash! 🎉" : "");
+    }
+    paint();
+  })();
+
+  /* ---------- Scroll reveal ---------- */
+  var io = ("IntersectionObserver" in window) ? new IntersectionObserver(function(entries){
+    entries.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); } });
+  }, {threshold:0.08, rootMargin:"0px 0px -4% 0px"}) : null;
+  function reveal(){
+    var page = document.querySelector(".page.active"); if(!page || !io) return;
+    page.querySelectorAll("h2,.card,.table-wrap,.code,.callout,.steps>li,.stat,.flow,.demo,details.faq,.check,.pg,.shell-demo,.lead").forEach(function(el){
+      if(!el.classList.contains("reveal")){ el.classList.add("reveal"); }
+      if(!el.classList.contains("in")) io.observe(el);
+    });
+  }
+  window.addEventListener("hashchange", reveal);
+
+  /* ---------- Typing effect ---------- */
+  (function(){
+    var el = document.getElementById("typed"); if(!el) return;
+    var words = ["Static Shell","Hash Routing","Clean Setup","Dark Mode","Smooth Animation"];
+    if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches){ el.textContent = words.join(" · "); return; }
+    var wi = 0, ci = 0, del = false;
+    (function tick(){
+      var w = words[wi]; ci += del ? -1 : 1; el.textContent = w.slice(0, ci);
+      var d = del ? 35 : 80;
+      if(!del && ci === w.length){ del = true; d = 1400; }
+      else if(del && ci === 0){ del = false; wi = (wi + 1) % words.length; d = 300; }
+      setTimeout(tick, d);
+    })();
+  })();
+
+  /* ---------- Counters ---------- */
+  (function(){
+    var nums = document.querySelectorAll("[data-count]"); if(!nums.length || !("IntersectionObserver" in window)) return;
+    var cio = new IntersectionObserver(function(es){
+      es.forEach(function(en){
+        if(!en.isIntersecting) return; cio.unobserve(en.target);
+        var el = en.target, to = +el.dataset.count, t0 = performance.now(), dur = 1100;
+        (function step(t){ var k = Math.min(1, (t - t0) / dur); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if(k < 1) requestAnimationFrame(step); })(t0);
+      });
+    }, {threshold:0.4});
+    nums.forEach(function(n){ cio.observe(n); });
+  })();
+
+  /* ---------- Live Shell Playground ---------- */
+  (function(){
+    var pv = document.getElementById("pv"); if(!pv) return;
+    var H = document.getElementById("pgH"), S = document.getElementById("pgS"), F = document.getElementById("pgF"),
+        side = document.getElementById("pgSide"), R = document.getElementById("pgR"), D = document.getElementById("pgD"),
+        sw = document.getElementById("pgSw"), codeEl = document.getElementById("pgCode"), rv = document.getElementById("pgRv"),
+        color = "#a855f7";
+    function paint(){
+      var right = side.value === "right", r = R.value;
+      pv.style.setProperty("--pa", color); pv.style.setProperty("--pt", color === "#f5f5f7" ? "#000" : "#fff"); pv.style.setProperty("--pr", r + "px");
+      pv.classList.toggle("dark", D.checked); pv.classList.toggle("right", right);
+      document.getElementById("pvH").style.display = H.checked ? "" : "none";
+      document.getElementById("pvS").style.display = S.checked ? "" : "none";
+      document.getElementById("pvF").style.display = F.checked ? "" : "none";
+      rv.textContent = r;
+      var html = "&lt;body&gt;\n".replace(/&lt;/g,"<").replace(/&gt;/g,">");
+      html += (H.checked ? "  <header>Mera App</header>\n" : "") + '  <div class="layout">\n' + (S.checked ? "    <aside>Sidebar</aside>\n" : "") + '    <main id="app">Outlet</main>\n  </div>\n' + (F.checked ? "  <footer>© 2026</footer>\n" : "") + "</body>";
+      var cols = S.checked ? (right ? "1fr 220px" : "220px 1fr") : "1fr";
+      var css = ":root { --accent: " + color + "; --radius: " + r + "px; }\n" +
+        (D.checked ? "body { background: #0b1020; color: #e7ecf6; }\n" : "") +
+        "header { background: var(--accent); color: #fff; padding: 14px 20px; }\n" +
+        ".layout { display: grid; grid-template-columns: " + cols + "; min-height: 60vh; }\n" +
+        (S.checked ? "aside { padding: 16px; border-radius: var(--radius);" + (right ? " order: 2;" : "") + " }\n" : "") +
+        "main { padding: 24px; }\n" + (F.checked ? "footer { padding: 14px; text-align: center; }" : "");
+      codeEl.textContent = html + "\n\n/* style.css */\n" + css;
+    }
+    [H,S,F,side,R,D].forEach(function(el){ el.addEventListener("input", paint); el.addEventListener("change", paint); });
+    sw.addEventListener("click", function(e){
+      var b = e.target.closest("button[data-c]"); if(!b) return;
+      color = b.dataset.c;
+      sw.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", String(x === b)); });
+      paint();
+    });
+    paint();
+  })();
+
+  render();
+  reveal();
+})();
+</script>
+</body>
+</html>
