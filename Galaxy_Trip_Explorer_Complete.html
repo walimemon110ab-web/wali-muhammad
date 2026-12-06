@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Galaxy Trip Explorer | Complete Website</title>
+<style>
+:root{--cyan:#75efff;--pink:#ff8ce5;--purple:#b69aff;--glass:rgba(255,255,255,.095);--line:rgba(255,255,255,.19)}
+*{box-sizing:border-box;margin:0;padding:0;scroll-behavior:smooth}
+body{font-family:Arial,Helvetica,sans-serif;color:#fff;overflow-x:hidden;background:linear-gradient(-45deg,#100022,#07366e,#71145e,#087f91,#28105c);background-size:500% 500%;animation:bg 18s ease infinite}
+@keyframes bg{0%{background-position:0 50%}25%{background-position:100% 50%}50%{background-position:100% 100%}75%{background-position:0 100%}100%{background-position:0 50%}}
+#stars{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
+.star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;box-shadow:0 0 9px #fff;animation:twinkle var(--d) ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.15;transform:scale(.6)}to{opacity:1;transform:scale(1.8)}}
+.nebula{position:fixed;width:430px;height:430px;border-radius:50%;filter:blur(100px);opacity:.17;z-index:-1;pointer-events:none;animation:float 18s ease-in-out infinite alternate}
+.n1{background:#e12cff;top:10%;left:-170px}.n2{background:#00d9ff;right:-180px;top:48%;animation-delay:-5s}.n3{background:#7b42ff;bottom:-180px;left:35%;animation-delay:-9s}
+@keyframes float{to{transform:translate(160px,-100px) scale(1.25)}}
+.shooting{position:fixed;z-index:-1;top:15%;left:-200px;width:170px;height:2px;background:linear-gradient(90deg,transparent,#fff);transform:rotate(-25deg);animation:shoot 7s linear infinite;pointer-events:none}
+@keyframes shoot{0%{left:-200px;top:8%;opacity:0}8%{opacity:1}48%{left:110%;top:65%;opacity:0}100%{opacity:0}}
+a{color:inherit;text-decoration:none}
+nav{position:sticky;top:0;z-index:1000;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:17px 6%;background:rgba(7,3,29,.82);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.logo{font-size:23px;font-weight:900;letter-spacing:1px;color:var(--cyan);text-shadow:0 0 18px #00dfff;white-space:nowrap}
+.navlinks{display:flex;gap:17px;flex-wrap:wrap;justify-content:flex-end}.navlinks a{font-size:13px;color:#e8eaff;transition:.25s}.navlinks a:hover{color:var(--cyan)}
+section{padding:105px 7%;scroll-margin-top:72px;position:relative}
+.hero{min-height:94vh;display:grid;place-items:center;text-align:center;padding:90px 7%;background:linear-gradient(90deg,rgba(6,3,29,.78),rgba(6,3,29,.28)),url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=2000&q=90') center/cover}
+.hero-inner{max-width:1000px}.eyebrow{display:inline-block;padding:10px 17px;border:1px solid #ffffff55;border-radius:30px;background:#ffffff16;letter-spacing:2px;font-size:12px;color:#c8f8ff;margin-bottom:25px}
+.hero h1{font-size:clamp(45px,8vw,94px);line-height:1.04;margin-bottom:25px;text-shadow:0 0 35px #00cfff88}.gradient-text{background:linear-gradient(90deg,#7cecff,#f49aff,#fff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{max-width:760px;margin:auto;color:#e2eaff;line-height:1.9;font-size:18px}
+.btn{display:inline-block;border:0;border-radius:35px;padding:15px 27px;margin:12px 8px 0 0;background:linear-gradient(100deg,#00bfe9,#8c4cff,#e64fc0);color:white;font-weight:bold;cursor:pointer;box-shadow:0 0 24px #00cfff55;transition:.3s}.btn:hover{transform:translateY(-5px);box-shadow:0 0 35px #00dfff99}
+.btn.secondary{background:#ffffff17;border:1px solid #ffffff55;box-shadow:none}
+.section-head{text-align:center;max-width:850px;margin:0 auto 55px}.kicker{color:var(--pink);font-size:13px;letter-spacing:3px;text-transform:uppercase;margin-bottom:14px}.section-head h2{font-size:clamp(33px,5vw,57px);color:#b9f5ff;text-shadow:0 0 22px #00cfff66;margin-bottom:18px}.section-head p{color:#e0e8ff;line-height:1.9;font-size:16px}
+.glass{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(15px);border-radius:24px;box-shadow:0 15px 50px #05001830}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:24px}
+.feature{padding:31px;min-height:245px;transition:.35s}.feature:hover,.destination:hover,.project:hover{transform:translateY(-9px);border-color:#7cecff;box-shadow:0 15px 45px #00cfff30}
+.icon{font-size:39px;margin-bottom:18px}.feature h3,.destination h3,.project h3{color:#9cefff;font-size:22px;margin-bottom:13px}.feature p,.destination p,.project p{color:#e0e8ff;line-height:1.8;font-size:15px}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:45px;align-items:center}.photo-frame{overflow:hidden;border-radius:27px;border:1px solid var(--line);box-shadow:0 20px 55px #00cfff28}.photo-frame img{width:100%;height:480px;object-fit:cover;display:block;transition:.5s}.photo-frame:hover img{transform:scale(1.05)}
+.about-copy h3{font-size:34px;color:#ff9de8;margin-bottom:20px}.about-copy p{color:#e5eaff;line-height:2;margin-bottom:17px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:17px;margin-top:55px}.stat{text-align:center;padding:27px 12px}.stat strong{display:block;font-size:39px;color:var(--cyan);margin-bottom:9px}.stat span{color:#e5eaff;font-size:14px}
+.destination{overflow:hidden;transition:.35s}.destination img{width:100%;height:220px;object-fit:cover;display:block}.destination .inside{padding:24px}
+.wide-banner{margin-top:55px;padding:60px 30px;text-align:center;background:linear-gradient(110deg,#32116eaa,#076a89bb,#8b176cbb),url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1600&q=85') center/cover;border:1px solid var(--line);border-radius:28px}.wide-banner h3{font-size:clamp(27px,4vw,43px);margin-bottom:15px}.wide-banner p{line-height:1.9;color:#f0f2ff}
+.search-panel{max-width:850px;margin:auto;padding:35px}.search-row{display:flex;gap:12px}.field{width:100%;padding:16px 18px;border:1px solid #ffffff50;border-radius:13px;background:#ffffff14;color:white;outline:none;font-size:16px}.field::placeholder{color:#d6dcf0}.search-row .btn{margin:0;white-space:nowrap}
+#countryResult{min-height:120px;margin-top:25px;padding:25px;border:1px solid var(--line);border-radius:18px;background:#ffffff0d;text-align:center;line-height:1.9;color:#e9edff}
+#countryResult img{display:block;width:120px;max-height:85px;object-fit:contain;margin:12px auto;border-radius:6px}
+.api-note{font-size:13px;color:#cbd6f3;margin-top:16px;line-height:1.7}
+.gallery-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.gallery-tile{height:270px;position:relative;overflow:hidden;border-radius:20px;border:1px solid var(--line)}.gallery-tile img{width:100%;height:100%;object-fit:cover;transition:.5s}.gallery-tile:hover img{transform:scale(1.1)}.gallery-tile span{position:absolute;bottom:0;left:0;right:0;padding:25px 18px 18px;background:linear-gradient(transparent,#050018dd);font-size:19px;font-weight:bold}
+.state-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.state-card{padding:28px}.state-card h3{color:var(--cyan);margin:12px 0}.state-card p{line-height:1.8;color:#e4eaff}.state-console{margin-top:28px;padding:30px}.state-console h3{color:var(--pink);font-size:25px;margin-bottom:17px}.state-line{padding:12px 0;border-bottom:1px solid #ffffff20;color:#e9ecff}.state-line b{color:#9ff2ff}
+.error-console{padding:35px}.error-console h3{color:#ff9cde;font-size:26px;margin-bottom:12px}.error-console p{line-height:1.8;color:#e1e8ff}.error-message{margin-top:20px;padding:18px;border-radius:13px;background:#ffffff10;line-height:1.7;color:#d9edff}
+.project{overflow:hidden;transition:.35s}.project img{width:100%;height:210px;object-fit:cover;display:block}.project .inside{padding:25px}
+.timeline{max-width:850px;margin:auto}.timeline-item{position:relative;padding:0 0 38px 35px;border-left:2px solid #71eaff88}.timeline-item:before{content:"";position:absolute;left:-8px;top:3px;width:14px;height:14px;border-radius:50%;background:#79efff;box-shadow:0 0 15px #00dfff}.timeline-item h3{color:#a4f2ff;font-size:23px;margin-bottom:10px}.timeline-item p{line-height:1.8;color:#e2eaff}
+.contact-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:25px}.contact-info,.contact-form{padding:32px}.contact-info h3{font-size:27px;color:var(--cyan);margin-bottom:20px}.contact-info p{line-height:2.2;color:#e7eaff}.contact-form{display:grid;gap:15px}.contact-form textarea{min-height:150px;resize:vertical}.contact-form .btn{justify-self:start}
+footer{padding:65px 7% 25px;background:#050019d9;border-top:1px solid var(--line)}.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:35px;margin-bottom:45px}.footer-grid h3{color:var(--cyan);margin-bottom:17px}.footer-grid p,.footer-grid a{display:block;color:#d9e2ff;line-height:2.1;font-size:14px}.copyright{text-align:center;border-top:1px solid #ffffff25;padding-top:23px;color:#cbd4ef;font-size:13px}
+.backtop{position:fixed;right:22px;bottom:22px;width:49px;height:49px;border:0;border-radius:50%;background:linear-gradient(130deg,#00cfff,#a444ff);color:white;font-size:23px;cursor:pointer;z-index:900;box-shadow:0 0 20px #00cfff77}
+@media(max-width:900px){.about-grid,.contact-grid{grid-template-columns:1fr}.gallery-grid{grid-template-columns:repeat(2,1fr)}.footer-grid{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){nav{align-items:flex-start;flex-direction:column}.navlinks{justify-content:flex-start;gap:12px}.navlinks a{font-size:12px}section{padding:78px 6%}.hero{min-height:85vh}.hero p{font-size:16px}.photo-frame img{height:310px}.gallery-grid,.state-grid{grid-template-columns:1fr}.gallery-tile{height:240px}.search-row{flex-direction:column}.search-row .btn{padding:15px}.footer-grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div id="stars"></div><div class="nebula n1"></div><div class="nebula n2"></div><div class="nebula n3"></div><div class="shooting"></div>
+
+<nav>
+  <a class="logo" href="#home">✦ GALAXY EXPLORER</a>
+  <div class="navlinks">
+    <a href="#home">Home</a><a href="#about">About</a><a href="#services">Services</a>
+    <a href="#destinations">Places</a><a href="#api">API</a><a href="#gallery">Gallery</a>
+    <a href="#state">State</a><a href="#projects">Projects</a><a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<!-- 1 HOME -->
+<section class="hero" id="home">
+ <div class="hero-inner">
+  <div class="eyebrow">✦ DISCOVER • EXPLORE • CREATE ✦</div>
+  <h1>Explore the <span class="gradient-text">World Beyond Limits</span></h1>
+  <p>Welcome to Galaxy Trip Explorer — a complete visual journey with beautiful destinations, real country information, glowing cards, animated stars and a colorful galaxy atmosphere. Scroll down and discover every part of this experience.</p>
+  <a class="btn" href="#destinations">Explore Destinations</a><a class="btn secondary" href="#api">Try Live Country API</a>
+ </div>
+</section>
+
+<!-- 2 ABOUT -->
+<section id="about">
+ <div class="section-head"><div class="kicker">Our Story</div><h2>A Universe of Discovery</h2><p>A long-form, image-rich website concept made to demonstrate frontend design, responsive layouts, API integration and interactive JavaScript features in one scrolling page.</p></div>
+ <div class="about-grid">
+  <div class="photo-frame"><img src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1200&q=90" alt="Mountain lake surrounded by nature"></div>
+  <div class="about-copy"><h3>Every Scroll Opens a New View</h3><p>Galaxy Explorer brings together travel inspiration and practical web development. Each section has its own purpose, layout and visual style while sharing one consistent galaxy-inspired design system.</p><p>Explore beautiful places, search country information from a public API, view the application's loading and success states, and test how errors are displayed.</p><p>The images are already placed in the page through image links. You do not need to add image files manually. An internet connection is needed to load these photographs.</p><a class="btn" href="#services">Discover Features</a></div>
+ </div>
+ <div class="stats">
+  <div class="stat glass"><strong>10</strong><span>Major Sections</span></div><div class="stat glass"><strong>250</strong><span>Twinkling Stars</span></div><div class="stat glass"><strong>3</strong><span>Color Families</span></div><div class="stat glass"><strong>1</strong><span>Single HTML Page</span></div>
+ </div>
+</section>
+
+<!-- 3 SERVICES -->
+<section id="services">
+ <div class="section-head"><div class="kicker">What You Can Explore</div><h2>Features & Services</h2><p>Large feature cards explain the main parts of this project, from the visual experience to the real API request.</p></div>
+ <div class="grid">
+  <article class="feature glass"><div class="icon">🌐</div><h3>Web Development</h3><p>A structured single-page website with clear sections, navigation anchors and reusable visual styles.</p></article>
+  <article class="feature glass"><div class="icon">🎨</div><h3>Creative UI Design</h3><p>Animated gradients, glassmorphism panels, glowing borders, large headings and smooth hover transitions.</p></article>
+  <article class="feature glass"><div class="icon">⚡</div><h3>JavaScript Interactions</h3><p>Buttons, live search, dynamic results, state updates and useful feedback messages.</p></article>
+  <article class="feature glass"><div class="icon">🔗</div><h3>API Integration</h3><p>Fetch information from the REST Countries public API and display country details on the page.</p></article>
+  <article class="feature glass"><div class="icon">📱</div><h3>Responsive Layout</h3><p>Flexible grids and mobile styles help the page adapt to different screen sizes.</p></article>
+  <article class="feature glass"><div class="icon">🛡️</div><h3>Error Handling</h3><p>Friendly error messages make it easier to understand when a request cannot be completed.</p></article>
+ </div>
+ <div class="wide-banner"><h3>Make Every Idea Feel Extraordinary</h3><p>Beautiful design is not only about colors — it is about how every section works together.</p><a class="btn" href="#gallery">View the Gallery</a></div>
+</section>
+
+<!-- 4 DESTINATIONS -->
+<section id="destinations">
+ <div class="section-head"><div class="kicker">Travel Inspiration</div><h2>Beautiful Places to Explore</h2><p>Explore a curated visual collection of mountains, beaches, forests and peaceful landscapes from around the world.</p></div>
+ <div class="grid">
+  <article class="destination glass"><img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1000&q=85" alt="Snowy mountain peaks"><div class="inside"><h3>Mountain Adventures</h3><p>Discover dramatic peaks, fresh air and unforgettable mountain views.</p></div></article>
+  <article class="destination glass"><img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1000&q=85" alt="Tropical beach"><div class="inside"><h3>Tropical Beaches</h3><p>Relax beside turquoise water and golden sandy coastlines.</p></div></article>
+  <article class="destination glass"><img src="https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1000&q=85" alt="Sunlit forest"><div class="inside"><h3>Green Forests</h3><p>Walk through peaceful trees and explore the beauty of nature.</p></div></article>
+  <article class="destination glass"><img src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1000&q=85" alt="Mountain lake"><div class="inside"><h3>Quiet Lakes</h3><p>Find calm reflections surrounded by incredible landscapes.</p></div></article>
+ </div>
+</section>
+
+<!-- 5 API -->
+<section id="api">
+ <div class="section-head"><div class="kicker">Live Data Demo</div><h2>Country Explorer API</h2><p>Type a country name to request real information from the REST Countries API. The result will appear below.</p></div>
+ <div class="search-panel glass">
+  <div class="search-row"><input class="field" id="countryInput" placeholder="Try Pakistan, Japan, Canada..." aria-label="Country name"><button class="btn" onclick="searchCountry()">Search Country</button></div>
+  <div id="countryResult">🌍 Your country information will appear here.</div>
+  <p class="api-note">This feature uses the public REST Countries API. An internet connection is required. If the service is temporarily unavailable, an error message will be shown.</p>
+ </div>
+</section>
+
+<!-- 6 GALLERY -->
+<section id="gallery">
+ <div class="section-head"><div class="kicker">Visual Collection</div><h2>Galaxy Travel Gallery</h2><p>Large photographs bring the page to life. Hover over an image to see its gentle zoom effect.</p></div>
+ <div class="gallery-grid">
+  <div class="gallery-tile"><img src="https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=1000&q=85" alt="Ocean waves"><span>Ocean Dreams</span></div>
+  <div class="gallery-tile"><img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1000&q=85" alt="Open landscape"><span>Open Landscapes</span></div>
+  <div class="gallery-tile"><img src="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1000&q=85" alt="Sunrise over hills"><span>Golden Sunrise</span></div>
+  <div class="gallery-tile"><img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1000&q=85" alt="Lake and mountains"><span>Mountain Lake</span></div>
+  <div class="gallery-tile"><img src="https://images.unsplash.com/photo-1472396961693-142e6e269027?auto=format&fit=crop&w=1000&q=85" alt="Wildlife in nature"><span>Wild Nature</span></div>
+  <div class="gallery-tile"><img src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1000&q=85" alt="Forest and mountain landscape"><span>Green Paradise</span></div>
+ </div>
+</section>
+
+<!-- 7 STATE -->
+<section id="state">
+ <div class="section-head"><div class="kicker">Application Logic</div><h2>State Management</h2><p>The website tracks what is happening during a country search: ready, loading, success or error.</p></div>
+ <div class="state-grid">
+  <div class="state-card glass"><div class="icon">⏳</div><h3>Loading State</h3><p>Shown while the browser waits for the API response.</p></div>
+  <div class="state-card glass"><div class="icon">✅</div><h3>Success State</h3><p>Shown when country information is received successfully.</p></div>
+  <div class="state-card glass"><div class="icon">⚠️</div><h3>Error State</h3><p>Shown when a request fails or a country cannot be found.</p></div>
+ </div>
+ <div class="state-console glass">
+  <h3>Live Application State</h3>
+  <div class="state-line">Status: <b id="status">Ready</b></div>
+  <div class="state-line">Loading: <b id="loading">false</b></div>
+  <div class="state-line">Data: <b id="dataState">No country searched yet</b></div>
+  <div class="state-line">Error: <b id="errorState">None</b></div>
+ </div>
+</section>
+
+<!-- 8 ERROR -->
+<section id="errors">
+ <div class="section-head"><div class="kicker">Reliable Experience</div><h2>Error Handling Center</h2><p>Try the demo controls below to see how an application can report an error and return to a ready state.</p></div>
+ <div class="error-console glass">
+  <h3>Test Error Management</h3><p>These buttons demonstrate error-state behavior. They do not damage anything or change your computer.</p>
+  <button class="btn" onclick="testError()">Test Demo Error</button><button class="btn secondary" onclick="clearError()">Clear Error</button>
+  <div class="error-message" id="errorMessage">✓ System ready. No error detected.</div>
+ </div>
+ <div class="wide-banner"><h3>Good Websites Explain What Happened</h3><p>Clear feedback helps visitors understand whether an action is working, completed or needs another try.</p></div>
+</section>
+
+<!-- 9 PROJECTS -->
+<section id="projects">
+ <div class="section-head"><div class="kicker">Creative Work</div><h2>Project Showcase</h2><p>Example project cards demonstrate how the same visual design can present different kinds of web projects.</p></div>
+ <div class="grid">
+  <article class="project glass"><img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1000&q=85" alt="Analytics dashboard"><div class="inside"><h3>Smart Dashboard</h3><p>A dashboard concept with information cards, visual summaries and useful navigation.</p></div></article>
+  <article class="project glass"><img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1000&q=85" alt="Developer workstation"><div class="inside"><h3>Developer Portfolio</h3><p>A personal website concept for displaying skills, work samples and contact details.</p></div></article>
+  <article class="project glass"><img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=1000&q=85" alt="Online shopping"><div class="inside"><h3>Online Store</h3><p>An ecommerce concept with product imagery, categories and shopping experiences.</p></div></article>
+ </div>
+ <div class="section-head" style="margin-top:85px;margin-bottom:35px"><div class="kicker">How It Comes Together</div><h2>Project Journey</h2></div>
+ <div class="timeline">
+  <div class="timeline-item"><h3>01 — Plan the Layout</h3><p>Decide the sections, navigation, content and visual direction before building the page.</p></div>
+  <div class="timeline-item"><h3>02 — Build the Design</h3><p>Use HTML for structure and CSS for layout, responsive behavior, colors and animations.</p></div>
+  <div class="timeline-item"><h3>03 — Add JavaScript</h3><p>Connect buttons and search features, then update the interface as data changes.</p></div>
+  <div class="timeline-item"><h3>04 — Test Everything</h3><p>Check the page on different screen sizes and test loading, success and error messages.</p></div>
+ </div>
+</section>
+
+<!-- 10 CONTACT -->
+<section id="contact">
+ <div class="section-head"><div class="kicker">Say Hello</div><h2>Contact & Connect</h2><p>A sample contact section completes the long single-page website. The form currently demonstrates a local success message.</p></div>
+ <div class="contact-grid">
+  <div class="contact-info glass"><h3>Let's Connect</h3><p>🌌 Project: Galaxy Trip Explorer</p><p>💻 Built with: HTML, CSS and JavaScript</p><p>📍 Location: Your City</p><p>✉️ Email: Add your own email here</p><p>✨ Thank you for exploring the website.</p></div>
+  <form class="contact-form glass" onsubmit="sendMessage(event)">
+   <input class="field" id="visitorName" placeholder="Your name" required>
+   <input class="field" id="visitorEmail" type="email" placeholder="Your email" required>
+   <input class="field" id="visitorSubject" placeholder="Subject" required>
+   <textarea class="field" id="visitorMessage" placeholder="Write your message..." required></textarea>
+   <button class="btn" type="submit">Submit Message</button><p id="contactResult" aria-live="polite"></p>
+  </form>
+ </div>
+</section>
+
+<footer>
+ <div class="footer-grid">
+  <div><h3>✦ GALAXY EXPLORER</h3><p>A colorful world of travel inspiration, creative design, modern web development and interactive experiences.</p></div>
+  <div><h3>Quick Links</h3><a href="#home">Home</a><a href="#about">About</a><a href="#services">Services</a><a href="#destinations">Destinations</a></div>
+  <div><h3>Explore More</h3><a href="#api">Country API</a><a href="#gallery">Gallery</a><a href="#state">State Management</a><a href="#errors">Error Handling</a></div>
+  <div><h3>Technologies</h3><p>HTML5</p><p>CSS3</p><p>JavaScript</p><p>REST Countries API</p></div>
+ </div>
+ <div class="copyright">© 2026 Galaxy Explorer. Created with HTML, CSS & JavaScript.<br><br>✦ Keep Exploring • Keep Learning • Keep Creating ✦</div>
+</footer>
+<button class="backtop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top">↑</button>
+
+<script>
+// Generate the animated star field.
+const starLayer=document.getElementById('stars');
+for(let i=0;i<250;i++){
+ const s=document.createElement('span');s.className='star';
+ s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';
+ s.style.setProperty('--d',(1+Math.random()*3)+'s');
+ s.style.animationDelay=(Math.random()*4)+'s';starLayer.appendChild(s);
+}
+
+// A single state object keeps the interface in sync with API activity.
+const appState={status:'Ready',loading:false,data:null,error:null};
+function updateState(){
+ document.getElementById('status').textContent=appState.status;
+ document.getElementById('loading').textContent=String(appState.loading);
+ document.getElementById('dataState').textContent=appState.data?appState.data.name.common:'No country searched yet';
+ document.getElementById('errorState').textContent=appState.error||'None';
+}
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
+}
+async function searchCountry(){
+ const query=document.getElementById('countryInput').value.trim();
+ const output=document.getElementById('countryResult');
+ if(!query){output.textContent='Please enter a country name first.';return;}
+ appState.loading=true;appState.status='Loading';appState.error=null;updateState();
+ output.textContent='⏳ Loading country information...';
+ try{
+  const response=await fetch('https://restcountries.com/v3.1/name/'+encodeURIComponent(query));
+  if(!response.ok)throw new Error('Country not found. Check the spelling and try again.');
+  const countries=await response.json();const c=countries[0];
+  appState.data=c;appState.status='Success';appState.error=null;
+  const flag=c.flags&&c.flags.png?c.flags.png:'';
+  output.innerHTML='<h2>'+escapeHTML(c.name.common)+'</h2>'+
+   (flag?'<img src="'+escapeHTML(flag)+'" alt="Country flag">':'')+
+   '<p><b>Official name:</b> '+escapeHTML(c.name.official)+'</p>'+
+   '<p><b>Capital:</b> '+escapeHTML((c.capital||['Unknown']).join(', '))+'</p>'+
+   '<p><b>Region:</b> '+escapeHTML(c.region||'Unknown')+'</p>'+
+   '<p><b>Population:</b> '+Number(c.population||0).toLocaleString()+'</p>'+
+   '<p><b>Area:</b> '+Number(c.area||0).toLocaleString()+' km²</p>';
+ }catch(error){
+  appState.data=null;appState.status='Error';appState.error=error.message;
+  output.textContent='⚠️ '+error.message;
+ }finally{appState.loading=false;updateState();}
+}
+document.getElementById('countryInput').addEventListener('keydown',e=>{if(e.key==='Enter')searchCountry();});
+function testError(){
+ appState.status='Error';appState.error='This is a demonstration error.';
+ document.getElementById('errorMessage').textContent='⚠️ Error detected: This is a demonstration error.';
+ updateState();
+}
+function clearError(){
+ appState.status='Ready';appState.error=null;
+ document.getElementById('errorMessage').textContent='✓ Error cleared. The demo is ready.';
+ updateState();
+}
+function sendMessage(event){
+ event.preventDefault();
+ const name=document.getElementById('visitorName').value.trim();
+ document.getElementById('contactResult').textContent='Thank you, '+name+'! This demo form showed a local confirmation. It does not send email.';
+ event.target.reset();
+}
+updateState();
+</script>
+</body>
+</html>
